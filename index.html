@@ -140,6 +140,9 @@ input:focus{border-color:var(--acc);outline:0}
 .rlist li{background:var(--bg);border-radius:14px;padding:6px 10px;font-size:20px;font-weight:700;display:flex;gap:6px;align-items:center}
 .rlist .no{color:var(--bad)}
 .rlist s{opacity:.6;font-weight:500}
+.rlist .pp{margin-left:auto;font-size:15px;color:var(--acc)}
+.pts{flex:none;min-width:64px;text-align:center;background:var(--card);border-radius:14px;padding:2px 8px;line-height:1.05;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.pts span{display:block;font-size:22px;font-weight:800;color:var(--acc)}.pts small{font-size:13px}
 .banner{background:var(--acc);color:#fff;border-radius:20px;padding:14px 18px;font-size:20px;font-weight:700;text-align:center}
 /* adultos */
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
@@ -187,6 +190,17 @@ const LV=[0,6,15,27,42,58,74,90,104,115]; // dominadas necesarias (de 121) para 
 const KB_LEVEL=3;   // en modo automático, desde este nivel de cada operación se responde con teclado
 const CAT_M=5;      // sumas y restas: aciertos seguidos para dominar un escalón
 const TIMES=[5,8,10,15,20,30,0];
+/* Puntos: solo puntúan los aciertos. 100 de base + hasta 100 extra por rapidez.
+   Extra completo si responde en FAST segundos o menos; baja poco a poco hasta 0 en SLOW segundos.
+   Con teclado y en sumas/restas de dos cifras se da más margen. No depende del límite de tiempo elegido. */
+const FAST=1.5,SLOW=8;
+function points(q,ok,ms){
+ if(!ok)return 0;
+ const extra=(q.mode==='kb'?1.5:0)+(['sdos','sll','rdos','rll'].includes(q.k)?2:0);
+ const t=ms/1000-extra;
+ return 100+Math.round(100*Math.max(0,Math.min(1,(SLOW-t)/(SLOW-FAST))));
+}
+const fmtN=n=>n.toLocaleString('es-ES');
 
 /* ---------- operaciones ---------- */
 const SUMC=[
@@ -230,7 +244,7 @@ function migrate(d){
   p.set.ops=OPK.filter(o=>p.set.ops.includes(o));if(!p.set.ops.length)p.set.ops=['mul'];delete p.set.op;
   p.theme=THEME_MAP[p.theme]||p.theme;if(!THEMES[p.theme])p.theme='dragones';
   if(!Array.isArray(p.rounds))p.rounds=[];
-  p.stars=p.stars||0;
+  p.stars=p.stars||0;p.points=p.points||0;p.best=p.best||0;
  }
  return d;
 }
@@ -238,7 +252,7 @@ function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.is
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('No se ha podido guardar el progreso')}}
 let DB;
 const curP=()=>DB.profiles.find(p=>p.id===DB.cur)||null;
-function newProfile(name,theme){const ops={};for(const o of OPK)ops[o]={f:{},maxLv:1};return{id:'p'+Date.now().toString(36)+rnd(1e4),name,theme,created:Date.now(),set:{time:10,mode:'auto',sound:true,tables:ALL.slice(),ops:['mul']},ops,rounds:[],stars:0}}
+function newProfile(name,theme){const ops={};for(const o of OPK)ops[o]={f:{},maxLv:1};return{id:'p'+Date.now().toString(36)+rnd(1e4),name,theme,created:Date.now(),set:{time:10,mode:'auto',sound:true,tables:ALL.slice(),ops:['mul']},ops,rounds:[],stars:0,points:0,best:0}}
 const masteredFacts=(p,o)=>OPS[o].all().filter(k=>(p.ops[o].f[k]||{}).st>=3).length;
 const lvThresh=o=>LV.map(t=>Math.round(t*OPS[o].total/121));
 const levelFor=(o,m)=>lvThresh(o).filter(t=>m>=t).length;
@@ -366,7 +380,7 @@ function vProfiles(){
  app.innerHTML=`<div class="wrap">
  <div class="hero"><div><h1>Mates jugando</h1><p style="font-size:20px">Tablas, divisiones, sumas y restas. ¿Quién va a jugar hoy? Toca tu perfil.</p></div>
  <div class="trio bob">${art('dragones')}${art('baloncesto')}${art('lagartija')}</div></div>
- <div class="plist">${DB.profiles.map(p=>`<button class="pcard" data-id="${esc(p.id)}">${art(p.theme)}<b>${esc(p.name)}</b><small>${starI} ${p.stars} estrellas</small></button>`).join('')}
+ <div class="plist">${DB.profiles.map(p=>`<button class="pcard" data-id="${esc(p.id)}">${art(p.theme)}<b>${esc(p.name)}</b><small>${starI} ${p.stars} · récord ${fmtN(p.best)}</small></button>`).join('')}
  <button class="pcard add" id="add"><span>+</span>Nuevo perfil</button></div>
  <div class="row"><button class="btn alt sm" id="adult">Zona de adultos</button><span class="sp"></span>${installEvt?'<button class="btn sm" id="inst">Instalar la app</button>':''}</div>
  </div>`;
@@ -420,7 +434,7 @@ function vMenu(){
  app.innerHTML=`<div class="wrap">
  <div class="top"><button class="icon" id="back" aria-label="Cambiar de perfil">←</button><span class="sp"></span><button class="btn alt sm" id="ed">Cambiar tema o nombre</button></div>
  <div class="hero"><div><h1>¡Hola, ${esc(p.name)}!</h1><p style="font-size:20px">${T.hi}</p>
- <p style="font-size:20px;font-weight:700">${starI} ${p.stars} estrellas conseguidas</p></div>${art(p.theme,'bob')}</div>
+ <p style="font-size:20px;font-weight:700">${starI} ${p.stars} estrellas · ${fmtN(p.points)} puntos</p><p style="font-weight:700">Tu récord en una ronda: ${fmtN(p.best)} puntos</p></div>${art(p.theme,'bob')}</div>
  <div class="card"><p style="font-weight:700">¿Qué quieres practicar?</p><p class="note" style="margin-bottom:8px">Toca una operación, o varias para mezclarlas en la misma ronda.</p>
  <div class="ops" id="ops">${OPK.map(o=>`<button class="opb" data-o="${o}" aria-pressed="${ops.includes(o)}"><b>${OPS[o].sym}</b>${OPS[o].name}</button>`).join('')}</div>${single?'':`<p style="font-weight:700;margin-top:10px">Mezcla: ${ops.map(o=>OPS[o].name.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' y $1')}</p>`}</div>
  <div class="card" style="display:grid;gap:14px">${ops.map(lvCard).join('')}</div>
@@ -451,7 +465,7 @@ function vGame(){
  const lvBefore={};for(const o of OPK)lvBefore[o]=p.ops[o].maxLv;
  G={p,qs:pickRound(p),i:0,res:[],lim:p.set.time*1000,lock:false,typed:'',lvBefore};
  app.innerHTML=`<section class="game">
- <div class="gtop"><button class="icon" id="quit" aria-label="Salir de la ronda">✕</button><div class="dots" id="dots">${G.qs.map(()=>'<span class="dot"></span>').join('')}</div><div style="width:48px"></div></div>
+ <div class="gtop"><button class="icon" id="quit" aria-label="Salir de la ronda">✕</button><div class="dots" id="dots">${G.qs.map(()=>'<span class="dot"></span>').join('')}</div><div class="pts" aria-label="Puntos"><span id="score">0</span><small>puntos</small></div></div>
  <div class="tbar ${G.lim?'':'off'}" id="tbar"><i id="tfill"></i></div>
  <div class="gmain"><div class="qcard" id="qcard">${art(p.theme)}<div class="q" id="q" aria-live="polite"></div><div class="disp" id="disp"></div></div><div id="ans"></div></div>
  <div class="fb" id="fb" hidden></div></section>`;
@@ -507,14 +521,16 @@ function answer(v,btn){
  if(!G||G.lock)return;G.lock=true;stopTimer();
  const q=G.qs[G.i],r=q.r,ok=v===r,ms=Math.min(G.lim||6e4,Math.round(performance.now()-G.t0));
  record(G.p.ops[q.o],q.k,ok,ms,OPS[q.o].kind==='cat');
- G.res.push({o:q.o,k:q.k,t:q.t,r,v,ok,ms,m:q.mode});
+ const pts=points(q,ok,ms);G.pts=(G.pts||0)+pts;
+ G.res.push({o:q.o,k:q.k,t:q.t,r,v,ok,ms,m:q.mode,pts});
  const dot=document.querySelectorAll('.dot')[G.i];dot.classList.remove('now');
  if(q.mode==='mc')$('#ans').querySelectorAll('.opt').forEach(b=>{if(+b.dataset.v===r)b.classList.add('right');else if(b===btn)b.classList.add('wrong')});
  if(ok){
   dot.classList.add('ok');dot.innerHTML=STAR;snd('ok');
   const qc=$('#qcard'),bu=document.createElement('div');bu.className='burst';bu.innerHTML=STAR;qc.appendChild(bu);
   $('#q').textContent=`${q.t} = ${r}`;
-  const T=THEMES[G.p.theme];toast(T.cheer[rnd(T.cheer.length)]);
+  const T=THEMES[G.p.theme];toast(`${T.cheer[rnd(T.cheer.length)]} +${pts} puntos`);
+  $('#score').textContent=fmtN(G.pts);
   setTimeout(next,1000);
  }else{
   dot.classList.add('no');snd('bad');
@@ -531,8 +547,9 @@ function next(){
  G.i++;
  if(G.i<G.qs.length)return askQ();
  const p=G.p,hits=G.res.filter(x=>x.ok).length,modes=new Set(G.res.map(x=>x.m));
- p.stars+=hits;
- p.rounds.push({d:Date.now(),op:p.set.ops.length>1?'mix':p.set.ops[0],ops:p.set.ops.slice(),hits,n:G.res.length,mode:modes.size>1?'mix':[...modes][0],lim:G.lim/1000,items:G.res});
+ const pts=G.pts||0;G.prevBest=p.best;
+ p.stars+=hits;p.points+=pts;if(pts>p.best)p.best=pts;
+ p.rounds.push({d:Date.now(),pts,op:p.set.ops.length>1?'mix':p.set.ops[0],ops:p.set.ops.slice(),hits,n:G.res.length,mode:modes.size>1?'mix':[...modes][0],lim:G.lim/1000,items:G.res});
  if(p.rounds.length>300)p.rounds=p.rounds.slice(-300);
  for(const o of new Set(G.res.map(x=>x.o)))levelUp(p,o);
  save();
@@ -542,17 +559,17 @@ function next(){
 /* ---------- pantalla: resultados ---------- */
 function vResults(g){
  const p=curP();if(!p||!g)return go('menu');
- const hits=g.res.filter(x=>x.ok).length;
+ const hits=g.res.filter(x=>x.ok).length,pts=g.pts||0,rec=pts>0&&pts>(g.prevBest||0);
  const ups=OPK.filter(o=>p.ops[o].maxLv>g.lvBefore[o]);
  const msg=hits===10?'¡Ronda perfecta!':hits>=8?'¡Genial!':hits>=5?'¡Muy bien, sigue así!':'¡Cada ronda aprendes más!';
  const banners=ups.map(o=>{const toKb=p.set.mode==='auto'&&g.lvBefore[o]<KB_LEVEL&&p.ops[o].maxLv>=KB_LEVEL;const O=OPS[o];
   return`<div class="banner">¡${O.name}: has subido al nivel ${p.ops[o].maxLv}!${O.kind==='cat'?`<br>Desbloqueado: ${O.cats[p.ops[o].maxLv-1].name}.`:''}${toKb?'<br>A partir de ahora escribirás tú las respuestas con el teclado.':''}</div>`}).join('');
  if(hits>=8||ups.length)snd('win');
  app.innerHTML=`<div class="wrap">
- <div class="hero"><div><h1>${msg}</h1><p class="score" style="text-align:left;margin-top:8px">${hits} <span style="font-size:.5em">de ${g.res.length}</span></p></div>${art(p.theme,'bob')}</div>
- ${banners}
+ <div class="hero"><div><h1>${msg}</h1><p class="score" style="text-align:left;margin-top:8px">${hits} <span style="font-size:.5em">de ${g.res.length} estrellas</span></p><p class="score" style="text-align:left;font-size:clamp(32px,8vw,44px);color:var(--acc)">${fmtN(pts)} <span style="font-size:.6em">puntos</span></p><p style="font-weight:700">${rec?'¡Nuevo récord!':`Tu récord: ${fmtN(p.best)} puntos`}</p></div>${art(p.theme,'bob')}</div>
+ ${rec&&g.prevBest?`<div class="banner">¡Nuevo récord! Has superado tus ${fmtN(g.prevBest)} puntos.</div>`:''}${banners}
  <div class="card"><div class="stars">${g.res.map((x,i)=>`<span class="${x.ok?'on':''}">${x.ok?STAR.replace('<svg',`<svg style="animation-delay:${i*.09}s"`):STAR_OFF}</span>`).join('')}</div></div>
- <div class="card"><h3 style="margin-bottom:10px">Tus respuestas</h3><ul class="rlist">${g.res.map(x=>`<li class="${x.ok?'':'no'}">${x.ok?starI:'✗'} ${x.t} = ${x.r}${x.ok?'':` <s>${x.v===null?'tiempo':x.v}</s>`}</li>`).join('')}</ul></div>
+ <div class="card"><h3 style="margin-bottom:10px">Tus respuestas</h3><ul class="rlist">${g.res.map(x=>`<li class="${x.ok?'':'no'}">${x.ok?starI:'✗'} ${x.t} = ${x.r}${x.ok?` <small class="pp">+${x.pts}</small>`:` <s>${x.v===null?'tiempo':x.v}</s>`}</li>`).join('')}</ul></div>
  <div class="row"><button class="btn big" id="again" style="flex:1">Otra ronda</button><button class="btn alt" id="menu">Menú</button></div></div>`;
  $('#again').onclick=()=>go('game');
  $('#menu').onclick=()=>go('menu');
@@ -606,11 +623,13 @@ function vAdult(){
   <div class="tile"><b>${pct(c,n)}</b><span>aciertos (${c} de ${n})</span></div>
   <div class="tile"><b>${secs(ms,n)}</b><span>tiempo medio por respuesta</span></div>
   <div class="tile"><b>${effMode(p,o)==='kb'?'Teclado':'Opciones'}</b><span>forma de responder ahora</span></div>
-  <div class="tile"><b>${p.stars}</b><span>estrellas en total</span></div></div></div>
+  <div class="tile"><b>${p.stars}</b><span>estrellas en total</span></div>
+  <div class="tile"><b>${fmtN(p.best)}</b><span>récord de puntos en una ronda (máx. 2.000)</span></div>
+  <div class="tile"><b>${fmtN(p.points)}</b><span>puntos en total</span></div></div></div>
   <div class="card"><h3>${O.kind==='fact'?'Mapa':o==='sum'?'Tipos de sumas':'Tipos de restas'}</h3>${O.kind==='fact'?factMap(p,o):catTable(p,o)}</div>
   <div class="grid2"><div class="card"><h3 style="margin-bottom:8px">${O.kind==='fact'?'Le cuestan más':'Últimos fallos'}</h3>${hard}</div>
   <div class="card"><h3 style="margin-bottom:8px">Últimas ${R.length} rondas (todas las operaciones)</h3>${R.length?`<div class="hist">${R.map(r=>`<div style="height:${100*r.hits/r.n}%" title="${fmtDate(r.d)}: ${r.hits}/${r.n}"></div>`).join('')}</div><p class="note">Altura = aciertos sobre 10.${last?' Última: '+last.hits+'/'+last.n+', '+fmtDate(last.d)+'.':''}</p>`:'<p class="note">Sin rondas todavía.</p>'}</div></div>
-  <div class="card"><h3 style="margin-bottom:8px">Historial (${p.rounds.length} rondas)</h3>${p.rounds.length?`<div class="scroll"><table class="tbl"><tr><th>Fecha</th><th>Operación</th><th class="n">Aciertos</th><th>Modo</th><th>Fallos</th></tr>${p.rounds.slice(-30).reverse().map(r=>`<tr><td style="white-space:nowrap">${fmtDate(r.d)}</td><td>${opName(r)}</td><td class="n">${r.hits}/${r.n}</td><td>${r.mode==='kb'?'teclado':r.mode==='mix'?'mixto':'opciones'} · ${r.lim?r.lim+' s':'sin límite'}</td><td>${r.items.filter(i=>!i.ok).map(i=>itemText(i).replace(/ /g,'')).join(', ')||'—'}</td></tr>`).join('')}</table></div>`:'<p class="note">Sin rondas todavía.</p>'}</div>
+  <div class="card"><h3 style="margin-bottom:8px">Historial (${p.rounds.length} rondas)</h3>${p.rounds.length?`<div class="scroll"><table class="tbl"><tr><th>Fecha</th><th>Operación</th><th class="n">Aciertos</th><th class="n">Puntos</th><th>Modo</th><th>Fallos</th></tr>${p.rounds.slice(-30).reverse().map(r=>`<tr><td style="white-space:nowrap">${fmtDate(r.d)}</td><td>${opName(r)}</td><td class="n">${r.hits}/${r.n}</td><td class="n">${r.pts!=null?fmtN(r.pts):'–'}</td><td>${r.mode==='kb'?'teclado':r.mode==='mix'?'mixto':'opciones'} · ${r.lim?r.lim+' s':'sin límite'}</td><td>${r.items.filter(i=>!i.ok).map(i=>itemText(i).replace(/ /g,'')).join(', ')||'—'}</td></tr>`).join('')}</table></div>`:'<p class="note">Sin rondas todavía.</p>'}</div>
   <div class="card"><h3 style="margin-bottom:12px">Ajustes de ${esc(p.name)}</h3><div class="grid2">
   <label class="f">Tiempo por pregunta<select id="sTime">${TIMES.map(t=>`<option value="${t}" ${p.set.time===t?'selected':''}>${t?t+' segundos':'Sin límite'}</option>`).join('')}</select></label>
   <label class="f">Forma de responder<select id="sMode"><option value="auto" ${p.set.mode==='auto'?'selected':''}>Automática (opciones y, desde el nivel ${KB_LEVEL}, teclado)</option><option value="mc" ${p.set.mode==='mc'?'selected':''}>Siempre 4 opciones</option><option value="kb" ${p.set.mode==='kb'?'selected':''}>Siempre teclado</option></select></label>
@@ -636,7 +655,7 @@ function vAdult(){
   $('#sSnd').onchange=e=>set(()=>p.set.sound=e.target.value==='1');
   $('#sTheme').onchange=e=>set(()=>p.theme=e.target.value);
   app.querySelectorAll('.hm button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,x=p.ops[adultOp].f[k],q=OPS[adultOp].q(k);$('#cell').textContent=x?`${q.t} = ${q.r}: ${x.n} veces, ${x.c} aciertos, racha actual ${x.st}, tiempo medio ${secs(x.ms,x.n)}`:`${q.t} = ${q.r}: todavía no ha salido`});
-  $('#reset').onclick=async()=>{if(await ask(`¿Reiniciar todo el progreso de ${p.name}? Se borran estadísticas, niveles y estrellas de todas las operaciones.`,'Reiniciar',true)){for(const k of OPK)p.ops[k]={f:{},maxLv:1};p.rounds=[];p.stars=0;save();vAdult();toast('Progreso reiniciado')}};
+  $('#reset').onclick=async()=>{if(await ask(`¿Reiniciar todo el progreso de ${p.name}? Se borran estadísticas, niveles y estrellas de todas las operaciones.`,'Reiniciar',true)){for(const k of OPK)p.ops[k]={f:{},maxLv:1};p.rounds=[];p.stars=0;p.points=0;p.best=0;save();vAdult();toast('Progreso reiniciado')}};
   $('#del').onclick=async()=>{if(await ask(`¿Borrar el perfil de ${p.name}? No se puede deshacer.`,'Borrar',true)){DB.profiles=DB.profiles.filter(x=>x!==p);if(DB.cur===p.id)DB.cur=null;save();vAdult();toast('Perfil borrado')}};
  }
  const data=()=>JSON.stringify(DB);
