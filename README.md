@@ -17,4 +17,4 @@ Solo puntúan los aciertos: 100 puntos de base y hasta 100 más por rapidez (tod
 - En Zona de adultos > Copia de seguridad puedes descargar una copia y restaurarla.
 
 ## Actualizar
-Cuando cambies archivos, sube en `sw.js` el valor de `VERSION` (por ejemplo `tablas-v4`). GitHub Pages publica los cambios de la rama `main` en uno o dos minutos y la app se actualiza la siguiente vez que se abra con internet.
+Cuando cambies archivos, sube en `sw.js` el valor de `VERSION` (por ejemplo `tablas-v5`). GitHub Pages publica los cambios de la rama `main` en uno o dos minutos y la app se actualiza la siguiente vez que se abra con internet.

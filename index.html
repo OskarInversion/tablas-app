@@ -115,6 +115,7 @@ input:focus{border-color:var(--acc);outline:0}
 .mc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .opt{border:0;border-radius:24px;background:var(--card);font-size:clamp(40px,10vw,64px);font-weight:800;min-height:clamp(88px,18vw,130px);box-shadow:0 7px 0 rgba(0,0,0,.14);transition:transform .08s}
 .opt:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.mc.r3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .opt.right{background:var(--ok);color:#fff}
 .opt.wrong{background:var(--bad);color:#fff}
 .kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:460px;width:100%;margin:0 auto}
@@ -282,10 +283,11 @@ function pickRound(p){
  for(let i=0;out.length<ROUND&&i<ROUND*4;i++){const o=ops[rnd(ops.length)];const q=pickOne(p,o,used);if(q)out.push({...q,mode:effMode(p,o)})}
  return out;
 }
-function choices(r,ex){
+function choices(r,ex,n=4,first){
  const set=new Set([r]);
- for(const x of shuffle(ex.filter(x=>x>=0&&x!==r&&Number.isInteger(x)))){if(set.size>=4)break;set.add(x)}
- while(set.size<4)set.add(Math.max(0,r+ri(-9,9)));
+ if(first!=null&&first>=0&&first!==r)set.add(first);
+ for(const x of shuffle(ex.filter(x=>x>=0&&x!==r&&Number.isInteger(x)))){if(set.size>=n)break;set.add(x)}
+ while(set.size<n)set.add(Math.max(0,r+ri(-9,9)));
  return shuffle([...set]);
 }
 function levelUp(p,o){
@@ -370,7 +372,7 @@ function go(name,arg){
  if(G&&name!=='game'){stopTimer();G=null}
  screen=name;layer.innerHTML='';
  try{if(history.state?.s!==name)history.pushState({s:name},'')}catch(e){}
- ({profiles:vProfiles,edit:vEdit,menu:vMenu,game:vGame,results:vResults,adult:vAdult}[name])(arg);
+ ({profiles:vProfiles,edit:vEdit,menu:vMenu,game:vGame,review:vReview,results:vResults,adult:vAdult}[name])(arg);
  window.scrollTo(0,0);
 }
 
@@ -553,7 +555,33 @@ function next(){
  if(p.rounds.length>300)p.rounds=p.rounds.slice(-300);
  for(const o of new Set(G.res.map(x=>x.o)))levelUp(p,o);
  save();
- const g=G;G=null;go('results',g);
+ const g=G;G=null;go(g.res.some(x=>!x.ok)?'review':'results',g);
+}
+
+/* ---------- pantalla: repaso de fallos (no cuenta para nada) ---------- */
+function vReview(g){
+ const p=curP();if(!p||!g)return go('menu');
+ const list=g.res.map((x,i)=>({...g.qs[i],v:x.v,ok:x.ok})).filter(x=>!x.ok);
+ let i=0;g.rev={n:list.length,ok:0};
+ app.innerHTML=`<section class="game">
+ <div class="gtop"><button class="btn alt sm" id="skip">Saltar repaso</button><div class="sp" style="text-align:center;font-weight:800;font-size:20px">Repaso de fallos <span id="rc"></span></div></div>
+ <p class="note" style="text-align:center">No cuenta para las estrellas ni para los puntos. ¡Es solo para practicar!</p>
+ <div class="gmain"><div class="qcard" id="qcard">${art(p.theme)}<div class="q" id="q"></div><p id="rmsg" style="font-size:20px;font-weight:700;min-height:1.5em"></p></div><div id="ans" class="mc r3"></div></div></section>`;
+ $('#skip').onclick=()=>go('results',g);
+ const show=()=>{
+  if(screen!=='review')return;
+  const q=list[i];$('#rc').textContent=`${i+1} de ${list.length}`;$('#q').textContent=q.t;$('#rmsg').textContent='';
+  const ans=$('#ans');let done=false;
+  ans.innerHTML=choices(q.r,q.ex,3,q.v).map(v=>`<button class="opt" data-v="${v}">${v}</button>`).join('');
+  ans.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+   if(done)return;done=true;const ok=+b.dataset.v===q.r;
+   ans.querySelectorAll('.opt').forEach(x=>{if(+x.dataset.v===q.r)x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+   $('#q').textContent=`${q.t} = ${q.r}`;
+   if(ok){g.rev.ok++;snd('ok');$('#rmsg').textContent='¡Ahora sí!'}else{snd('bad');$('#rmsg').textContent=`Era ${q.r}. ¡La próxima vez saldrá!`}
+   setTimeout(()=>{if(screen!=='review')return;i++;if(i<list.length)show();else go('results',g)},ok?1000:2200);
+  });
+ };
+ show();
 }
 
 /* ---------- pantalla: resultados ---------- */
@@ -568,6 +596,7 @@ function vResults(g){
  app.innerHTML=`<div class="wrap">
  <div class="hero"><div><h1>${msg}</h1><p class="score" style="text-align:left;margin-top:8px">${hits} <span style="font-size:.5em">de ${g.res.length} estrellas</span></p><p class="score" style="text-align:left;font-size:clamp(32px,8vw,44px);color:var(--acc)">${fmtN(pts)} <span style="font-size:.6em">puntos</span></p><p style="font-weight:700">${rec?'¡Nuevo récord!':`Tu récord: ${fmtN(p.best)} puntos`}</p></div>${art(p.theme,'bob')}</div>
  ${rec&&g.prevBest?`<div class="banner">¡Nuevo récord! Has superado tus ${fmtN(g.prevBest)} puntos.</div>`:''}${banners}
+ ${g.rev?`<p style="text-align:center;font-weight:700">Repaso de fallos: ${g.rev.ok} de ${g.rev.n} bien a la segunda (no cuenta para la puntuación).</p>`:''}
  <div class="card"><div class="stars">${g.res.map((x,i)=>`<span class="${x.ok?'on':''}">${x.ok?STAR.replace('<svg',`<svg style="animation-delay:${i*.09}s"`):STAR_OFF}</span>`).join('')}</div></div>
  <div class="card"><h3 style="margin-bottom:10px">Tus respuestas</h3><ul class="rlist">${g.res.map(x=>`<li class="${x.ok?'':'no'}">${x.ok?starI:'✗'} ${x.t} = ${x.r}${x.ok?` <small class="pp">+${x.pts}</small>`:` <s>${x.v===null?'tiempo':x.v}</s>`}</li>`).join('')}</ul></div>
  <div class="row"><button class="btn big" id="again" style="flex:1">Otra ronda</button><button class="btn alt" id="menu">Menú</button></div></div>`;
@@ -679,7 +708,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('popstate',()=>{
  if(screen==='game'&&G){try{history.pushState({s:'game'},'')}catch(e){}quitGame()}
  else if(screen==='menu'||screen==='adult'||screen==='edit'){adultOk=false;go(curP()&&screen==='edit'?'menu':'profiles')}
- else if(screen==='results')go('menu');
+ else if(screen==='results'||screen==='review')go('menu');
 });
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(screen==='profiles')vProfiles()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.lock){stopTimer();G.pausedLeft=G.lim-(performance.now()-G.t0)}else if(!document.hidden&&G&&!G.lock&&G.pausedLeft!=null){G.t0=performance.now()-(G.lim-G.pausedLeft);G.pausedLeft=null;startTimer()}});
