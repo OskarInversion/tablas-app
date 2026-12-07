@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tablas de multiplicar</title>
-<meta name="claude:search" content="Juego para niños de 8 a 12 años para aprender las tablas de multiplicar del 0 al 10, con rondas de 10 preguntas, estrellas por acierto y repaso adaptativo. Tiene perfiles, tres temas (dragones, bichitos amarillos y fútbol) y una zona de adultos con estadísticas. Funciona sin conexión como app instalable (PWA).">
+<title>Mates jugando</title>
+<meta name="claude:search" content="Juego para niños de 8 a 12 años para practicar tablas de multiplicar, divisiones, sumas y restas, solas o mezcladas, con rondas de 10 preguntas, estrellas por acierto y repaso adaptativo. Tiene perfiles, tres temas (dragones, baloncesto y lagartija) y una zona de adultos con estadísticas. Funciona sin conexión como app instalable (PWA).">
 <meta name="theme-color" content="#ff7a2f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -19,15 +19,15 @@
    LAYOUT: una columna en móvil; en tableta horizontal pregunta a la izquierda y respuestas a la derecha. */
 :root{color-scheme:light;--bg:#fff3e6;--bg2:#ffe0c2;--pri:#ff7a2f;--pri-d:#c4531a;--acc:#2a7de1;--ink:#33200f;--card:#fff;--ok:#1f9d55;--bad:#e5484d;--star:#ffc21a;--m2:#8a5cd6}
 body[data-theme=dragones]{--bg:#e3f4ea;--bg2:#c6e9d4;--pri:#21975f;--pri-d:#156a42;--acc:#ff7a2f;--ink:#0f3324;--m2:#8a5cd6}
-body[data-theme=chispis]{--bg:#fff5c7;--bg2:#ffe78a;--pri:#e9a100;--pri-d:#a87300;--acc:#2f74e8;--ink:#3b2a00}
-body[data-theme=futbol]{--bg:#e2f3dd;--bg2:#bde2b1;--pri:#1c8a3b;--pri-d:#115f27;--acc:#e63946;--ink:#0c2a15}
+body[data-theme=baloncesto]{--bg:#fdeedd;--bg2:#f8d3ac;--pri:#e2611a;--pri-d:#a4430c;--acc:#1f5bd8;--ink:#33190a}
+body[data-theme=lagartija]{--bg:#fbf3dc;--bg2:#f2e1ae;--pri:#1a98a8;--pri-d:#106b77;--acc:#ea6a12;--ink:#163238}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Baloo 2",ui-rounded,"Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 body[data-theme=dragones]{background-image:radial-gradient(circle at 20px 20px,rgba(33,151,95,.09) 9px,transparent 10px);background-size:40px 40px}
-body[data-theme=chispis]{background-image:radial-gradient(circle,rgba(233,161,0,.14) 6px,transparent 7px);background-size:34px 34px}
-body[data-theme=futbol]{background-image:repeating-linear-gradient(90deg,rgba(28,138,59,.07) 0 60px,transparent 60px 120px)}
+body[data-theme=baloncesto]{background-image:repeating-linear-gradient(0deg,rgba(164,67,12,.08) 0 2px,transparent 2px 44px)}
+body[data-theme=lagartija]{background-image:radial-gradient(circle,rgba(234,106,18,.12) 4px,transparent 5px),radial-gradient(circle,rgba(26,152,168,.1) 3px,transparent 4px);background-size:46px 46px,30px 30px;background-position:0 0,15px 15px}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:4px solid var(--acc);outline-offset:3px}
@@ -82,6 +82,11 @@ input:focus{border-color:var(--acc);outline:0}
 .chip{min-width:52px;min-height:52px;border-radius:16px;border:3px solid rgba(0,0,0,.12);background:#fff;font-size:22px;font-weight:800}
 .chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .chip.all{padding:0 16px}
+.ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.ops{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opb{border:3px solid rgba(0,0,0,.12);background:#fff;border-radius:20px;min-height:88px;font-size:18px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:6px}
+.opb b{font-size:40px;line-height:1}
+.opb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18)}
 .star{display:inline-block;width:1em;height:1em;vertical-align:-.12em}
 /* juego */
 .game{max-width:1100px;margin:0 auto;min-height:100dvh;padding:12px 14px 18px;display:flex;flex-direction:column;gap:12px}
@@ -154,19 +159,19 @@ input:focus{border-color:var(--acc);outline:0}
 .tbl th,.tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid rgba(0,0,0,.08)}
 .tbl td.n{text-align:right;white-space:nowrap}
 .scroll{overflow-x:auto}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:4px}
 .tabs button{flex:none}
 .tabs [aria-pressed=true]{background:var(--acc);color:#fff;box-shadow:0 5px 0 #1b4f9c}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .note{font-size:15px;opacity:.75}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px;z-index:30}
 .modal .card{max-width:420px;width:100%}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:14px;z-index:40;font-weight:700;max-width:90vw}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:14px;z-index:40;font-weight:700;max-width:90vw}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main id="app"><div class="wrap"><h1>Tablas de multiplicar</h1><p>Cargando…</p></div></main>
+<main id="app"><div class="wrap"><h1>Mates jugando</h1><p>Cargando…</p></div></main>
 <div id="layer"></div>
 <script>
 {
@@ -174,50 +179,105 @@ const $=s=>document.querySelector(s);
 const app=$('#app'),layer=$('#layer');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=n=>Math.floor(Math.random()*n);
+const ri=(lo,hi)=>lo+rnd(hi-lo+1);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const ALL=[0,1,2,3,4,5,6,7,8,9,10];
 const ROUND=10;
-const LV=[0,6,15,27,42,58,74,90,104,115]; // hechos dominados necesarios para cada nivel (1..10)
-const KB_LEVEL=3; // en modo automático, a partir de este nivel se responde con teclado
+const LV=[0,6,15,27,42,58,74,90,104,115]; // dominadas necesarias (de 121) para cada nivel 1..10
+const KB_LEVEL=3;   // en modo automático, desde este nivel de cada operación se responde con teclado
+const CAT_M=5;      // sumas y restas: aciertos seguidos para dominar un escalón
 const TIMES=[5,8,10,15,20,30,0];
+
+/* ---------- operaciones ---------- */
+const SUMC=[
+ {id:'s10',name:'hasta 10',gen:()=>{const a=ri(0,10);return[a,ri(0,10-a)]}},
+ {id:'s20',name:'hasta 20',gen:()=>{const a=ri(2,9);return[a,ri(11-a,9)]}},
+ {id:'sdec',name:'decenas',gen:()=>{const a=ri(1,8);return[a*10,ri(1,9-a)*10]}},
+ {id:'sdos',name:'dos cifras sin llevar',gen:()=>{const x=ri(1,8),u=ri(0,8-x),y=ri(0,8),v=ri(1,9-y);return[x*10+y,u*10+v]}},
+ {id:'sll',name:'dos cifras llevando',gen:()=>{const y=ri(1,9),v=ri(10-y,9),x=ri(1,7),u=ri(0,8-x);return[x*10+y,u*10+v]}}];
+const RESC=[
+ {id:'r10',name:'hasta 10',gen:()=>{const a=ri(0,10);return[a,ri(0,a)]}},
+ {id:'r20',name:'hasta 20',gen:()=>{const a=ri(11,18);return[a,ri(a%10+1,9)]}},
+ {id:'rdec',name:'decenas',gen:()=>{const a=ri(2,10);return[a*10,ri(1,a-1)*10]}},
+ {id:'rdos',name:'dos cifras sin llevar',gen:()=>{const x=ri(2,9),y=ri(1,9),u=ri(0,x-1),v=ri(1,y);return[x*10+y,u*10+v]}},
+ {id:'rll',name:'dos cifras llevando',gen:()=>{const x=ri(2,9),y=ri(0,8),u=ri(1,x-1),v=ri(y+1,9);return[x*10+y,u*10+v]}}];
+const tabsOf=p=>p.set.tables&&p.set.tables.length?p.set.tables:ALL;
+const OPS={
+ mul:{name:'Multiplicar',sym:'×',kind:'fact',total:121,
+  keys:p=>tabsOf(p).flatMap(a=>ALL.map(b=>a+'x'+b)),
+  all:()=>ALL.flatMap(a=>ALL.map(b=>a+'x'+b)),
+  q:k=>{const[a,b]=k.split('x').map(Number);return{t:`${a} × ${b}`,r:a*b,ex:[a*(b+1),a*(b-1),(a+1)*b,(a-1)*b,a+b,(a+1)*(b+1)]}}},
+ div:{name:'Dividir',sym:'÷',kind:'fact',total:110,
+  keys:p=>{let t=tabsOf(p).filter(x=>x>0);if(!t.length)t=ALL.slice(1);return t.flatMap(b=>ALL.map(q=>b*q+':'+b))},
+  all:()=>ALL.slice(1).flatMap(b=>ALL.map(q=>b*q+':'+b)),
+  q:k=>{const[n,b]=k.split(':').map(Number),r=n/b;return{t:`${n} ÷ ${b}`,r,ex:[r+1,r-1,r+2,b,n-b,r*2]}}},
+ sum:{name:'Sumar',sym:'+',kind:'cat',cats:SUMC,
+  q:c=>{const[a,b]=c.gen(),r=a+b;return{t:`${a} + ${b}`,r,ex:[r+10,r-10,r+1,r-1,r+2,r-2]}}},
+ res:{name:'Restar',sym:'−',kind:'cat',cats:RESC,
+  q:c=>{const[a,b]=c.gen(),r=a-b;return{t:`${a} − ${b}`,r,ex:[r+10,r-10,r+1,r-1,a+b,r+2]}}}};
+const OPK=['mul','div','sum','res'];
+const maxLvOf=o=>OPS[o].kind==='fact'?10:OPS[o].cats.length;
 
 /* ---------- datos ---------- */
 const KEY='tablas-v1';
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.profiles))return d}catch(e){}return{v:1,profiles:[],pin:'',cur:null}}
-let DB=load();
+const THEME_MAP={futbol:'baloncesto',chispis:'lagartija'};
+function migrate(d){
+ for(const p of d.profiles){
+  if(!p.ops){p.ops={mul:{f:p.f||{},maxLv:p.maxLv||1}};delete p.f;delete p.maxLv}
+  for(const o of OPK)if(!p.ops[o])p.ops[o]={f:{},maxLv:1};
+  p.set=Object.assign({time:10,mode:'auto',sound:true,tables:ALL.slice()},p.set||{});
+  if(!Array.isArray(p.set.ops))p.set.ops=p.set.op==='mix'?OPK.slice():[p.set.op];
+  p.set.ops=OPK.filter(o=>p.set.ops.includes(o));if(!p.set.ops.length)p.set.ops=['mul'];delete p.set.op;
+  p.theme=THEME_MAP[p.theme]||p.theme;if(!THEMES[p.theme])p.theme='dragones';
+  if(!Array.isArray(p.rounds))p.rounds=[];
+  p.stars=p.stars||0;
+ }
+ return d;
+}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.profiles))return migrate(d)}catch(e){}return{v:2,profiles:[],pin:'',cur:null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('No se ha podido guardar el progreso')}}
+let DB;
 const curP=()=>DB.profiles.find(p=>p.id===DB.cur)||null;
-function newProfile(name,theme){return{id:'p'+Date.now().toString(36)+rnd(1e4),name,theme,created:Date.now(),set:{time:10,mode:'auto',sound:true,tables:ALL.slice()},f:{},rounds:[],maxLv:1,stars:0}}
-const mastered=p=>Object.values(p.f).filter(x=>x.st>=3).length;
-const levelFor=m=>LV.filter(t=>m>=t).length;
-const effMode=p=>p.set.mode==='auto'?(p.maxLv>=KB_LEVEL?'kb':'mc'):p.set.mode;
-const weightOf=x=>x?x.w:1.3; // los que nunca han salido tienen algo más de prioridad
-function record(p,a,b,ok,ms){
- const k=a+'x'+b,x=p.f[k]||(p.f[k]={n:0,c:0,st:0,w:1,ms:0});
+function newProfile(name,theme){const ops={};for(const o of OPK)ops[o]={f:{},maxLv:1};return{id:'p'+Date.now().toString(36)+rnd(1e4),name,theme,created:Date.now(),set:{time:10,mode:'auto',sound:true,tables:ALL.slice(),ops:['mul']},ops,rounds:[],stars:0}}
+const masteredFacts=(p,o)=>OPS[o].all().filter(k=>(p.ops[o].f[k]||{}).st>=3).length;
+const lvThresh=o=>LV.map(t=>Math.round(t*OPS[o].total/121));
+const levelFor=(o,m)=>lvThresh(o).filter(t=>m>=t).length;
+const effMode=(p,o)=>p.set.mode==='auto'?(p.ops[o].maxLv>=KB_LEVEL?'kb':'mc'):p.set.mode;
+function record(st,k,ok,ms,cat){
+ const x=st.f[k]||(st.f[k]={n:0,c:0,st:0,w:1,ms:0});
  x.n++;x.ms+=ms;
- if(ok){x.c++;x.st++;x.w=x.st>=3?Math.max(.2,x.w*.5):Math.max(1,x.w*.75)}
+ if(ok){x.c++;x.st++;x.w=x.st>=3?Math.max(.2,x.w*.5):Math.max(1,x.w*.75);if(cat&&x.st>=CAT_M)x.m=true}
  else{x.st=0;x.w=Math.min(5,Math.max(x.w,1)+1.5)}
 }
-function pickRound(p){
- const tabs=p.set.tables&&p.set.tables.length?p.set.tables:ALL;
- const pool=[];
- for(const a of tabs)for(const b of ALL)pool.push({a,b,w:weightOf(p.f[a+'x'+b])});
- // selección ponderada sin repetición: las dominadas pesan poco (nunca 0), las falladas pesan más
- const out=[];
- while(out.length<ROUND&&pool.length){
-  let tot=pool.reduce((s,x)=>s+x.w,0),r=Math.random()*tot,i=0;
-  for(;i<pool.length-1;i++){r-=pool[i].w;if(r<=0)break}
-  const [q]=pool.splice(i,1);
-  out.push({a:q.a,b:q.b});
+// las dominadas pesan poco (nunca 0) y las falladas pesan más
+const weightOf=(x,fresh)=>x?x.w:fresh;
+function wpick(items){let tot=items.reduce((s,x)=>s+x.w,0),r=Math.random()*tot;for(const x of items){r-=x.w;if(r<=0)return x}return items[items.length-1]}
+function pickOne(p,o,used){
+ const O=OPS[o],st=p.ops[o];
+ if(O.kind==='fact'){
+  const pool=O.keys(p).filter(k=>!used.has(o+k)).map(k=>({k,w:weightOf(st.f[k],1.3)}));
+  if(!pool.length)return null;
+  const {k}=wpick(pool);used.add(o+k);return{o,k,...O.q(k)};
  }
+ const open=O.cats.slice(0,st.maxLv).map(c=>({c,w:weightOf(st.f[c.id],2)}));
+ for(let i=0;i<30;i++){const {c}=wpick(open),q=O.q(c);if(!used.has(o+q.t)){used.add(o+q.t);return{o,k:c.id,...q}}}
+ return null;
+}
+function pickRound(p){
+ const ops=p.set.ops,used=new Set(),out=[];
+ for(let i=0;out.length<ROUND&&i<ROUND*4;i++){const o=ops[rnd(ops.length)];const q=pickOne(p,o,used);if(q)out.push({...q,mode:effMode(p,o)})}
  return out;
 }
-function choices(a,b){
- const r=a*b,set=new Set([r]);
- const c=shuffle([a*(b+1),a*(b-1),(a+1)*b,(a-1)*b,r+1,r-1,r+2,r-2,a+b,r+10,r-10,(a+1)*(b+1)].filter(x=>x>=0&&x!==r));
- for(const x of c){if(set.size>=4)break;set.add(x)}
- while(set.size<4)set.add(rnd(30));
+function choices(r,ex){
+ const set=new Set([r]);
+ for(const x of shuffle(ex.filter(x=>x>=0&&x!==r&&Number.isInteger(x)))){if(set.size>=4)break;set.add(x)}
+ while(set.size<4)set.add(Math.max(0,r+ri(-9,9)));
  return shuffle([...set]);
+}
+function levelUp(p,o){
+ const st=p.ops[o],O=OPS[o];
+ if(O.kind==='fact'){const l=levelFor(o,masteredFacts(p,o));if(l>st.maxLv)st.maxLv=l}
+ else while(st.maxLv<O.cats.length&&O.cats.slice(0,st.maxLv).every(c=>(st.f[c.id]||{}).m))st.maxLv++;
 }
 
 /* ---------- temas y dibujos ---------- */
@@ -236,33 +296,36 @@ dragones:`<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="114
 <circle cx="47" cy="38" r="8.5" fill="#fff"/><circle cx="73" cy="38" r="8.5" fill="#fff"/><circle cx="49" cy="39" r="4.4" fill="#152a20"/><circle cx="75" cy="39" r="4.4" fill="#152a20"/><circle cx="50.5" cy="37" r="1.6" fill="#fff"/><circle cx="76.5" cy="37" r="1.6" fill="#fff"/>
 <circle cx="38" cy="51" r="4.5" fill="#ff8f9b" opacity=".55"/><circle cx="82" cy="51" r="4.5" fill="#ff8f9b" opacity=".55"/>
 <path d="M51 62q9 7 18 0" stroke="#1d5e3a" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`,
-chispis:`<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="114" rx="32" ry="5" fill="#000" opacity=".14"/>
-<path d="M50 30Q44 14 36 9M70 30q6-16 14-21" stroke="#d99a00" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="36" cy="9" r="5.5" fill="#ff6fa3"/><circle cx="84" cy="9" r="5.5" fill="#4fb8f7"/>
-<ellipse cx="46" cy="108" rx="10" ry="6" fill="#ff8a3d"/><ellipse cx="74" cy="108" rx="10" ry="6" fill="#ff8a3d"/>
-<path d="M24 74q-14-2-13-14M96 70q13-6 10-18" stroke="#f0b400" stroke-width="8" fill="none" stroke-linecap="round"/>
-<path d="M60 26c12 0 16-4 20 0s10 2 12 8 8 8 6 16 4 12 0 20 2 14-6 18-8 10-16 10-12 6-22 4-14 2-18-4-12-6-12-14-6-12-2-20-4-12 2-18 4-10 12-12 8-4 16-4z" fill="#ffd23f"/>
-<ellipse cx="50" cy="48" rx="22" ry="12" fill="#fff" opacity=".22"/>
-<ellipse cx="47" cy="60" rx="10.5" ry="12.5" fill="#fff"/><ellipse cx="73" cy="60" rx="10.5" ry="12.5" fill="#fff"/>
-<circle cx="49" cy="62" r="5.6" fill="#2b2100"/><circle cx="71" cy="62" r="5.6" fill="#2b2100"/><circle cx="51" cy="60" r="2" fill="#fff"/><circle cx="73" cy="60" r="2" fill="#fff"/>
-<circle cx="33" cy="76" r="5" fill="#ff8f6b" opacity=".5"/><circle cx="87" cy="76" r="5" fill="#ff8f6b" opacity=".5"/>
-<circle cx="30" cy="70" r="1.3" fill="#d98a00"/><circle cx="35" cy="68" r="1.3" fill="#d98a00"/><circle cx="85" cy="68" r="1.3" fill="#d98a00"/><circle cx="90" cy="70" r="1.3" fill="#d98a00"/>
-<path d="M43 79q17 18 34 0z" fill="#7a2b12"/><rect x="55" y="79" width="10" height="5" rx="1" fill="#fff"/><ellipse cx="60" cy="88" rx="6" ry="3" fill="#ff7a8a"/></svg>`,
-futbol:`<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="114" rx="30" ry="5" fill="#000" opacity=".14"/>
-<path d="M49 94l-3 11M71 94l3 11" stroke="#2a2a2a" stroke-width="5" stroke-linecap="round"/>
-<path d="M33 106q0-6 12-6t12 6z" fill="#e63946"/><path d="M63 106q0-6 12-6t12 6z" fill="#e63946"/>
-<circle cx="60" cy="58" r="40" fill="#fff" stroke="#222" stroke-width="3"/>
-<path d="M60 20l11 8-4 13H53l-4-13z" fill="#222"/><path d="M21 52l9-6 8 9-4 12-10-1z" fill="#222"/><path d="M99 52l-9-6-8 9 4 12 10-1z" fill="#222"/>
-<path d="M60 20V18M49 28L38 22M71 28l11-6M30 46l-6-10M90 46l6-10M34 67l-8 9M86 67l8 9" stroke="#222" stroke-width="2.5"/>
-<ellipse cx="48" cy="58" rx="7.5" ry="9.5" fill="#fff" stroke="#222" stroke-width="2.5"/><ellipse cx="72" cy="58" rx="7.5" ry="9.5" fill="#fff" stroke="#222" stroke-width="2.5"/>
-<circle cx="50" cy="60" r="4" fill="#222"/><circle cx="74" cy="60" r="4" fill="#222"/>
-<circle cx="38" cy="73" r="4.5" fill="#ff8f9b" opacity=".5"/><circle cx="82" cy="73" r="4.5" fill="#ff8f9b" opacity=".5"/>
-<path d="M47 76q13 12 26 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`};
+baloncesto:`<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="114" rx="32" ry="5" fill="#000" opacity=".14"/>
+<path d="M49 94l-3 10M71 94l3 10" stroke="#3a2a20" stroke-width="5" stroke-linecap="round"/>
+<path d="M32 108q0-8 14-8 8 0 10 4v4z" fill="#1f5bd8"/><path d="M88 108q0-8-14-8-8 0-10 4v4z" fill="#1f5bd8"/><path d="M34 106h22M64 106h22" stroke="#fff" stroke-width="2"/>
+<circle cx="60" cy="56" r="40" fill="#f07a24" stroke="#6b2f0c" stroke-width="3"/>
+<ellipse cx="48" cy="34" rx="16" ry="8" fill="#fff" opacity=".2"/>
+<path d="M60 16v80M20 56h80M31 28q18 28 0 56M89 28q-18 28 0 56" stroke="#5a260a" stroke-width="3" fill="none"/>
+<ellipse cx="48" cy="54" rx="8" ry="10" fill="#fff" stroke="#5a260a" stroke-width="2.5"/><ellipse cx="72" cy="54" rx="8" ry="10" fill="#fff" stroke="#5a260a" stroke-width="2.5"/>
+<circle cx="50" cy="56" r="4.4" fill="#2a1406"/><circle cx="74" cy="56" r="4.4" fill="#2a1406"/><circle cx="51.5" cy="54" r="1.5" fill="#fff"/><circle cx="75.5" cy="54" r="1.5" fill="#fff"/>
+<circle cx="37" cy="70" r="5" fill="#ff5d5d" opacity=".45"/><circle cx="83" cy="70" r="5" fill="#ff5d5d" opacity=".45"/>
+<path d="M46 72q14 13 28 0z" fill="#5a1e08"/><ellipse cx="60" cy="78" rx="6" ry="2.6" fill="#ff8a8a"/></svg>`,
+lagartija:`<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="114" rx="36" ry="5" fill="#000" opacity=".14"/>
+<path d="M86 92q26 2 26-14 0-12-12-10-8 2-6 9 2 5 7 3" stroke="#1d8f9e" stroke-width="9" fill="none" stroke-linecap="round"/>
+<path d="M42 94l-9 12M78 94l9 12M40 76l-16-4M80 76l16-4" stroke="#1d8f9e" stroke-width="7" stroke-linecap="round"/>
+<g fill="#1d8f9e"><circle cx="31" cy="108" r="4"/><circle cx="89" cy="108" r="4"/><circle cx="22" cy="71" r="4"/><circle cx="98" cy="71" r="4"/></g>
+<ellipse cx="60" cy="84" rx="27" ry="19" fill="#2bb3c4"/><ellipse cx="60" cy="90" rx="16" ry="9" fill="#c4f3ec"/>
+<g fill="#ff9f43"><circle cx="42" cy="78" r="3.5"/><circle cx="78" cy="78" r="3.5"/><circle cx="50" cy="72" r="2.5"/><circle cx="71" cy="71" r="2.5"/></g>
+<ellipse cx="60" cy="48" rx="32" ry="23" fill="#33c2d1"/>
+<circle cx="43" cy="31" r="12" fill="#33c2d1"/><circle cx="77" cy="31" r="12" fill="#33c2d1"/>
+<circle cx="43" cy="31" r="8.5" fill="#fff"/><circle cx="77" cy="31" r="8.5" fill="#fff"/><circle cx="45" cy="32" r="4.6" fill="#10343a"/><circle cx="79" cy="32" r="4.6" fill="#10343a"/><circle cx="46.5" cy="30" r="1.6" fill="#fff"/><circle cx="80.5" cy="30" r="1.6" fill="#fff"/>
+<circle cx="55" cy="44" r="1.8" fill="#145e66"/><circle cx="65" cy="44" r="1.8" fill="#145e66"/>
+<circle cx="35" cy="54" r="5" fill="#ff8f9b" opacity=".5"/><circle cx="85" cy="54" r="5" fill="#ff8f9b" opacity=".5"/>
+<path d="M40 54q20 14 40 0" stroke="#145e66" stroke-width="3" fill="none" stroke-linecap="round"/>
+<g fill="#ff9f43"><circle cx="60" cy="30" r="3"/><circle cx="52" cy="26" r="2"/><circle cx="68" cy="26" r="2"/></g></svg>`};
 const THEMES={
  dragones:{name:'Dragones',sub:'¡Rooaar!',hi:'Los dragones están listos para volar.',cheer:['¡Fuego!','¡Rugido perfecto!','¡Vuelo de dragón!','¡Ardiente!'],color:'#21975f'},
- chispis:{name:'Chispis',sub:'bichitos amarillos',hi:'Los Chispis quieren jugar contigo.',cheer:['¡Chispitástico!','¡Yupiii!','¡Bi-bi-bien!','¡Toma ya!'],color:'#e9a100'},
- futbol:{name:'Fútbol',sub:'¡a por el gol!',hi:'El balón está en el centro del campo.',cheer:['¡Gooool!','¡Golazo!','¡Por la escuadra!','¡Jugadón!'],color:'#1c8a3b'}};
+ baloncesto:{name:'Baloncesto',sub:'¡a encestar!',hi:'El balón está listo para el primer tiro.',cheer:['¡Canasta!','¡Triple!','¡Mate!','¡Sin tocar aro!'],color:'#e8661a'},
+ lagartija:{name:'Lagartija',sub:'¡rápida como el sol!',hi:'La lagartija ha salido a tomar el sol contigo.',cheer:['¡Zas!','¡Rápida como un rayo!','¡Sssuper!','¡Qué lista!'],color:'#1f9fb0'}};
 const art=(t,cls='')=>`<div class="mascot ${cls}">${ART[t]||ART.dragones}</div>`;
-function setTheme(t){document.body.dataset.theme=t||'';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t?THEMES[t].color:'#ff7a2f'}
+function setTheme(t){document.body.dataset.theme=t||'';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t&&THEMES[t]?THEMES[t].color:'#ff7a2f'}
+DB=load();
 
 /* ---------- sonido ---------- */
 let AC=null;
@@ -284,6 +347,10 @@ function ask(msg,okText='Sí',danger=false){return new Promise(res=>{
 })}
 const fmtDate=ts=>new Date(ts).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const pct=(a,b)=>b?Math.round(100*a/b)+' %':'–';
+const secs=(ms,n)=>n?(ms/n/1000).toFixed(1).replace('.',',')+' s':'–';
+const itemText=x=>x.t||`${x.a} × ${x.b}`;
+const itemR=x=>x.r!=null?x.r:x.a*x.b;
+const starI=STAR.replace('<svg','<svg class="star"');
 let screen='',G=null,installEvt=null;
 function go(name,arg){
  if(G&&name!=='game'){stopTimer();G=null}
@@ -297,9 +364,9 @@ function go(name,arg){
 function vProfiles(){
  setTheme('');
  app.innerHTML=`<div class="wrap">
- <div class="hero"><div><h1>Tablas de multiplicar</h1><p style="font-size:20px">¿Quién va a jugar hoy? Toca tu perfil.</p></div>
- <div class="trio bob">${art('dragones')}${art('chispis')}${art('futbol')}</div></div>
- <div class="plist">${DB.profiles.map(p=>`<button class="pcard" data-id="${esc(p.id)}">${art(p.theme)}<b>${esc(p.name)}</b><small>Nivel ${p.maxLv} · ${STAR.replace('<svg','<svg class="star"')} ${p.stars}</small></button>`).join('')}
+ <div class="hero"><div><h1>Mates jugando</h1><p style="font-size:20px">Tablas, divisiones, sumas y restas. ¿Quién va a jugar hoy? Toca tu perfil.</p></div>
+ <div class="trio bob">${art('dragones')}${art('baloncesto')}${art('lagartija')}</div></div>
+ <div class="plist">${DB.profiles.map(p=>`<button class="pcard" data-id="${esc(p.id)}">${art(p.theme)}<b>${esc(p.name)}</b><small>${starI} ${p.stars} estrellas</small></button>`).join('')}
  <button class="pcard add" id="add"><span>+</span>Nuevo perfil</button></div>
  <div class="row"><button class="btn alt sm" id="adult">Zona de adultos</button><span class="sp"></span>${installEvt?'<button class="btn sm" id="inst">Instalar la app</button>':''}</div>
  </div>`;
@@ -332,29 +399,41 @@ function vEdit(id){
 }
 
 /* ---------- pantalla: menú del niño ---------- */
+function lvInfo(p,o){
+ const O=OPS[o],st=p.ops[o],lv=st.maxLv;
+ if(O.kind==='fact'){
+  const T=lvThresh(o),m=masteredFacts(p,o),next=T[lv],prev=T[lv-1]||0;
+  return{lv,max:10,prog:next===undefined?100:Math.max(0,Math.min(100,100*(m-prev)/(next-prev))),
+   txt:next===undefined?'¡Nivel máximo! Lo dominas todo.':`Te quedan ${Math.max(0,next-m)} por dominar para el nivel ${lv+1}.`};
+ }
+ const open=O.cats.slice(0,lv),done=open.filter(c=>(st.f[c.id]||{}).m).length;
+ return{lv,max:O.cats.length,prog:lv>=O.cats.length&&done===lv?100:100*done/lv,
+  txt:lv>=O.cats.length?(done===lv?'¡Nivel máximo! Lo dominas todo.':'Ya tienes todo desbloqueado. ¡Domínalo!'):`Acierta ${CAT_M} seguidas de cada tipo para desbloquear: ${O.cats[lv].name}.`};
+}
 function vMenu(){
  const p=curP();if(!p)return go('profiles');
  setTheme(p.theme);
- const T=THEMES[p.theme],m=mastered(p),lv=p.maxLv,next=LV[lv];
- const prev=LV[lv-1]||0,prog=next===undefined?100:Math.max(0,Math.min(100,100*(m-prev)/(next-prev)));
- const mode=effMode(p);
+ const T=THEMES[p.theme],ops=p.set.ops,single=ops.length===1;
+ const lvCard=o=>{const L=lvInfo(p,o);return`<div class="lv"><div class="lvb"><div><small>Nivel</small>${L.lv}</div></div><div style="flex:1"><p style="font-weight:700">${OPS[o].name}: ${L.txt}</p><div class="bar" role="progressbar" aria-valuenow="${Math.round(L.prog)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${L.prog}%"></i></div>
+  ${single?`<p class="note">${effMode(p,o)==='kb'?'Respondes escribiendo con el teclado.':'Respondes eligiendo entre 4 opciones.'+(p.set.mode==='auto'?` En el nivel ${KB_LEVEL} pasarás a escribir con el teclado.`:'')}</p>`:''}</div></div>`};
+ const showTabs=ops.includes('mul')||ops.includes('div');
  app.innerHTML=`<div class="wrap">
  <div class="top"><button class="icon" id="back" aria-label="Cambiar de perfil">←</button><span class="sp"></span><button class="btn alt sm" id="ed">Cambiar tema o nombre</button></div>
  <div class="hero"><div><h1>¡Hola, ${esc(p.name)}!</h1><p style="font-size:20px">${T.hi}</p>
- <p style="font-size:20px;font-weight:700">${STAR.replace('<svg','<svg class="star"')} ${p.stars} estrellas conseguidas</p></div>${art(p.theme,'bob')}</div>
- <div class="card lv"><div class="lvb"><div><small>Nivel</small>${lv}</div></div><div style="flex:1">
- <p style="font-weight:700">${next===undefined?'¡Nivel máximo! Eres un maestro de las tablas.':`Te quedan ${Math.max(0,next-m)} multiplicaciones por dominar para el nivel ${lv+1}`}</p>
- <div class="bar" role="progressbar" aria-valuenow="${Math.round(prog)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${prog}%"></i></div>
- <p class="note">${mode==='kb'?'Respondes escribiendo con el teclado.':'Respondes eligiendo entre 4 opciones.'+(p.set.mode==='auto'?` En el nivel ${KB_LEVEL} pasarás a escribir con el teclado.`:'')}</p></div></div>
- <div class="card"><p style="font-weight:700;margin-bottom:8px">¿Qué tablas quieres practicar?</p>
- <div class="chips" id="tabs"><button class="chip all" data-all aria-pressed="${p.set.tables.length===11}">Todas</button>${ALL.map(n=>`<button class="chip" data-n="${n}" aria-pressed="${p.set.tables.length<11&&p.set.tables.includes(n)}">${n}</button>`).join('')}</div></div>
+ <p style="font-size:20px;font-weight:700">${starI} ${p.stars} estrellas conseguidas</p></div>${art(p.theme,'bob')}</div>
+ <div class="card"><p style="font-weight:700">¿Qué quieres practicar?</p><p class="note" style="margin-bottom:8px">Toca una operación, o varias para mezclarlas en la misma ronda.</p>
+ <div class="ops" id="ops">${OPK.map(o=>`<button class="opb" data-o="${o}" aria-pressed="${ops.includes(o)}"><b>${OPS[o].sym}</b>${OPS[o].name}</button>`).join('')}</div>${single?'':`<p style="font-weight:700;margin-top:10px">Mezcla: ${ops.map(o=>OPS[o].name.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' y $1')}</p>`}</div>
+ <div class="card" style="display:grid;gap:14px">${ops.map(lvCard).join('')}</div>
+ ${showTabs?`<div class="card"><p style="font-weight:700;margin-bottom:8px">¿Con qué tablas${ops.includes('div')?' (en dividir, son los divisores)':''}?</p>
+ <div class="chips" id="tabs"><button class="chip all" data-all aria-pressed="${p.set.tables.length===11}">Todas</button>${ALL.filter(n=>ops.includes('mul')||n>0).map(n=>`<button class="chip" data-n="${n}" aria-pressed="${p.set.tables.length<11&&p.set.tables.includes(n)}">${n}</button>`).join('')}</div></div>`:''}
  <button class="btn big" id="play">¡A jugar!</button>
  </div>`;
  $('#back').onclick=()=>{DB.cur=null;save();go('profiles')};
  $('#ed').onclick=()=>go('edit',p.id);
  $('#play').onclick=()=>{snd('tick');go('game')};
+ $('#ops').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;if(ops.includes(o)){if(single){toast('Elige al menos una operación');return}p.set.ops=ops.filter(x=>x!==o)}else p.set.ops=OPK.filter(x=>x===o||ops.includes(x));save();vMenu()};
  const tabsEl=$('#tabs');
- tabsEl.onclick=e=>{
+ if(tabsEl)tabsEl.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-all'))p.set.tables=ALL.slice();
   else{const n=+b.dataset.n;let t=p.set.tables.length===11?[]:p.set.tables.slice();t=t.includes(n)?t.filter(x=>x!==n):[...t,n].sort((x,y)=>x-y);p.set.tables=t.length?t:ALL.slice()}
@@ -369,11 +448,12 @@ function stopTimer(){cancelAnimationFrame(raf);raf=0}
 function vGame(){
  const p=curP();if(!p)return go('profiles');
  setTheme(p.theme);
- G={p,qs:pickRound(p),i:0,res:[],mode:effMode(p),lim:p.set.time*1000,lock:false,typed:'',lvBefore:p.maxLv};
+ const lvBefore={};for(const o of OPK)lvBefore[o]=p.ops[o].maxLv;
+ G={p,qs:pickRound(p),i:0,res:[],lim:p.set.time*1000,lock:false,typed:'',lvBefore};
  app.innerHTML=`<section class="game">
  <div class="gtop"><button class="icon" id="quit" aria-label="Salir de la ronda">✕</button><div class="dots" id="dots">${G.qs.map(()=>'<span class="dot"></span>').join('')}</div><div style="width:48px"></div></div>
  <div class="tbar ${G.lim?'':'off'}" id="tbar"><i id="tfill"></i></div>
- <div class="gmain"><div class="qcard" id="qcard">${art(p.theme)}<div class="q" id="q" aria-live="polite"></div><div class="disp" id="disp" ${G.mode==='mc'?'hidden':''}></div></div><div id="ans"></div></div>
+ <div class="gmain"><div class="qcard" id="qcard">${art(p.theme)}<div class="q" id="q" aria-live="polite"></div><div class="disp" id="disp"></div></div><div id="ans"></div></div>
  <div class="fb" id="fb" hidden></div></section>`;
  $('#quit').onclick=quitGame;
  askQ();
@@ -386,11 +466,12 @@ async function quitGame(){
 function askQ(){
  const q=G.qs[G.i];G.lock=false;G.typed='';
  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('now',i===G.i));
- $('#q').textContent=`${q.a} × ${q.b}`;
- const ans=$('#ans');
- if(G.mode==='mc'){
+ $('#q').textContent=q.t;
+ $('#qcard .burst')?.remove();
+ const ans=$('#ans');$('#disp').hidden=q.mode==='mc';
+ if(q.mode==='mc'){
   ans.className='mc';
-  ans.innerHTML=choices(q.a,q.b).map(v=>`<button class="opt" data-v="${v}">${v}</button>`).join('');
+  ans.innerHTML=choices(q.r,q.ex).map(v=>`<button class="opt" data-v="${v}">${v}</button>`).join('');
   ans.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.v,b));
  }else{
   ans.className='kp';
@@ -424,21 +505,21 @@ function startTimer(){
 }
 function answer(v,btn){
  if(!G||G.lock)return;G.lock=true;stopTimer();
- const q=G.qs[G.i],r=q.a*q.b,ok=v===r,ms=Math.min(G.lim||6e4,Math.round(performance.now()-G.t0));
- record(G.p,q.a,q.b,ok,ms);
- G.res.push({a:q.a,b:q.b,v,ok,ms});
+ const q=G.qs[G.i],r=q.r,ok=v===r,ms=Math.min(G.lim||6e4,Math.round(performance.now()-G.t0));
+ record(G.p.ops[q.o],q.k,ok,ms,OPS[q.o].kind==='cat');
+ G.res.push({o:q.o,k:q.k,t:q.t,r,v,ok,ms,m:q.mode});
  const dot=document.querySelectorAll('.dot')[G.i];dot.classList.remove('now');
- if(G.mode==='mc')$('#ans').querySelectorAll('.opt').forEach(b=>{if(+b.dataset.v===r)b.classList.add('right');else if(b===btn)b.classList.add('wrong')});
+ if(q.mode==='mc')$('#ans').querySelectorAll('.opt').forEach(b=>{if(+b.dataset.v===r)b.classList.add('right');else if(b===btn)b.classList.add('wrong')});
  if(ok){
   dot.classList.add('ok');dot.innerHTML=STAR;snd('ok');
   const qc=$('#qcard'),bu=document.createElement('div');bu.className='burst';bu.innerHTML=STAR;qc.appendChild(bu);
-  $('#q').textContent=`${q.a} × ${q.b} = ${r}`;
+  $('#q').textContent=`${q.t} = ${r}`;
   const T=THEMES[G.p.theme];toast(T.cheer[rnd(T.cheer.length)]);
   setTimeout(next,1000);
  }else{
   dot.classList.add('no');snd('bad');
   const fb=$('#fb');
-  fb.innerHTML=`<div class="fbc" role="alertdialog" aria-live="assertive"><p class="t">${v===null?'¡Se acabó el tiempo!':'¡Casi!'}</p>${art(G.p.theme)}<p class="eq">${q.a} × ${q.b} = <b>${r}</b></p><p class="you">${v===null?'No pasa nada, la próxima vez saldrá.':'Tú elegiste '+v+'. ¡Recuérdalo para la próxima!'}</p><button class="btn big" id="nx" disabled>Seguir</button></div>`;
+  fb.innerHTML=`<div class="fbc" role="alertdialog" aria-live="assertive"><p class="t">${v===null?'¡Se acabó el tiempo!':'¡Casi!'}</p>${art(G.p.theme)}<p class="eq">${q.t} = <b>${r}</b></p><p class="you">${v===null?'No pasa nada, la próxima vez saldrá.':'Tú pusiste '+v+'. ¡Recuérdalo para la próxima!'}</p><button class="btn big" id="nx" disabled>Seguir</button></div>`;
   fb.querySelector('.mascot').style.cssText='width:90px;height:90px;margin:0 auto';
   fb.hidden=false;
   setTimeout(()=>{const b=$('#nx');if(b){b.disabled=false;b.focus();b.onclick=()=>{fb.hidden=true;next()}}},900);
@@ -449,11 +530,11 @@ function next(){
  if(!G)return;
  G.i++;
  if(G.i<G.qs.length)return askQ();
- const p=G.p,hits=G.res.filter(x=>x.ok).length;
+ const p=G.p,hits=G.res.filter(x=>x.ok).length,modes=new Set(G.res.map(x=>x.m));
  p.stars+=hits;
- p.rounds.push({d:Date.now(),hits,n:G.res.length,mode:G.mode,lim:G.lim/1000,items:G.res});
+ p.rounds.push({d:Date.now(),op:p.set.ops.length>1?'mix':p.set.ops[0],ops:p.set.ops.slice(),hits,n:G.res.length,mode:modes.size>1?'mix':[...modes][0],lim:G.lim/1000,items:G.res});
  if(p.rounds.length>300)p.rounds=p.rounds.slice(-300);
- const lvNow=levelFor(mastered(p));if(lvNow>p.maxLv)p.maxLv=lvNow;
+ for(const o of new Set(G.res.map(x=>x.o)))levelUp(p,o);
  save();
  const g=G;G=null;go('results',g);
 }
@@ -461,22 +542,37 @@ function next(){
 /* ---------- pantalla: resultados ---------- */
 function vResults(g){
  const p=curP();if(!p||!g)return go('menu');
- const hits=g.res.filter(x=>x.ok).length,up=p.maxLv>g.lvBefore;
+ const hits=g.res.filter(x=>x.ok).length;
+ const ups=OPK.filter(o=>p.ops[o].maxLv>g.lvBefore[o]);
  const msg=hits===10?'¡Ronda perfecta!':hits>=8?'¡Genial!':hits>=5?'¡Muy bien, sigue así!':'¡Cada ronda aprendes más!';
- const toKb=up&&p.set.mode==='auto'&&g.lvBefore<KB_LEVEL&&p.maxLv>=KB_LEVEL;
- if(hits>=8||up)snd('win');
+ const banners=ups.map(o=>{const toKb=p.set.mode==='auto'&&g.lvBefore[o]<KB_LEVEL&&p.ops[o].maxLv>=KB_LEVEL;const O=OPS[o];
+  return`<div class="banner">¡${O.name}: has subido al nivel ${p.ops[o].maxLv}!${O.kind==='cat'?`<br>Desbloqueado: ${O.cats[p.ops[o].maxLv-1].name}.`:''}${toKb?'<br>A partir de ahora escribirás tú las respuestas con el teclado.':''}</div>`}).join('');
+ if(hits>=8||ups.length)snd('win');
  app.innerHTML=`<div class="wrap">
  <div class="hero"><div><h1>${msg}</h1><p class="score" style="text-align:left;margin-top:8px">${hits} <span style="font-size:.5em">de ${g.res.length}</span></p></div>${art(p.theme,'bob')}</div>
- ${up?`<div class="banner">¡Has subido al nivel ${p.maxLv}!${toKb?'<br>A partir de ahora escribirás tú las respuestas con el teclado.':''}</div>`:''}
- <div class="card"><div class="stars">${g.res.map((x,i)=>`<span class="${x.ok?'on':''}" style="animation-delay:${i*.08}s">${x.ok?STAR.replace('<svg',`<svg style="animation-delay:${i*.09}s"`):STAR_OFF}</span>`).join('')}</div></div>
- <div class="card"><h3 style="margin-bottom:10px">Tus respuestas</h3><ul class="rlist">${g.res.map(x=>`<li class="${x.ok?'':'no'}">${x.ok?STAR.replace('<svg','<svg class="star"'):'✗'} ${x.a} × ${x.b} = ${x.a*x.b}${x.ok?'':` <s>${x.v===null?'tiempo':x.v}</s>`}</li>`).join('')}</ul></div>
+ ${banners}
+ <div class="card"><div class="stars">${g.res.map((x,i)=>`<span class="${x.ok?'on':''}">${x.ok?STAR.replace('<svg',`<svg style="animation-delay:${i*.09}s"`):STAR_OFF}</span>`).join('')}</div></div>
+ <div class="card"><h3 style="margin-bottom:10px">Tus respuestas</h3><ul class="rlist">${g.res.map(x=>`<li class="${x.ok?'':'no'}">${x.ok?starI:'✗'} ${x.t} = ${x.r}${x.ok?'':` <s>${x.v===null?'tiempo':x.v}</s>`}</li>`).join('')}</ul></div>
  <div class="row"><button class="btn big" id="again" style="flex:1">Otra ronda</button><button class="btn alt" id="menu">Menú</button></div></div>`;
  $('#again').onclick=()=>go('game');
  $('#menu').onclick=()=>go('menu');
 }
 
 /* ---------- pantalla: zona de adultos ---------- */
-let adultOk=false,adultSel=null;
+let adultOk=false,adultSel=null,adultOp='mul';
+function factMap(p,o){
+ const f=p.ops[o].f,cls=x=>!x?'':x.st>=3?'g':x.c/x.n>=.8?'y':x.c/x.n>=.5?'o':'r';
+ const rows=o==='mul'?ALL:ALL.slice(1),key=(a,b)=>o==='mul'?a+'x'+b:a*b+':'+a;
+ return`<p class="note">${o==='mul'?'Fila = primer número, columna = segundo.':'Fila = divisor, columna = resultado (por ejemplo fila 8, columna 7 es 56 ÷ 8).'} El número es el % de aciertos. Toca una casilla para ver el detalle.</p>
+ <div class="legend" style="margin:8px 0"><span><i style="background:#2fa866"></i>dominada</span><span><i style="background:#ffd24a"></i>≥ 80 %</span><span><i style="background:#ff9b50"></i>50–79 %</span><span><i style="background:#e5484d"></i>&lt; 50 %</span><span><i style="background:#e9e9e9"></i>sin practicar</span></div>
+ <table class="hm"><tr><th>${OPS[o].sym}</th>${ALL.map(b=>`<th>${b}</th>`).join('')}</tr>${rows.map(a=>`<tr><th>${a}</th>${ALL.map(b=>{const k=key(a,b),x=f[k];return`<td><button class="${cls(x)}" data-k="${k}" aria-label="${esc(OPS[o].q(k).t)}">${x?Math.round(100*x.c/x.n):''}</button></td>`}).join('')}</tr>`).join('')}</table>
+ <p id="cell" style="margin-top:8px;font-weight:700;min-height:1.5em"></p>`;
+}
+function catTable(p,o){
+ const st=p.ops[o];
+ return`<p class="note">Cada tipo se domina con ${CAT_M} aciertos seguidos; al dominar todos los abiertos se desbloquea el siguiente.</p><table class="tbl" style="margin-top:8px"><tr><th>Tipo</th><th>Estado</th><th class="n">Aciertos</th><th class="n">Racha</th></tr>
+ ${OPS[o].cats.map((c,i)=>{const x=st.f[c.id];return`<tr><td>${c.name}</td><td>${i>=st.maxLv?'bloqueado':x&&x.m?'dominado':'practicando'}</td><td class="n">${x?pct(x.c,x.n)+` (${x.c}/${x.n})`:'–'}</td><td class="n">${x?x.st:'–'}</td></tr>`}).join('')}</table>`;
+}
 function vAdult(){
  setTheme('');
  if(DB.pin&&!adultOk){
@@ -490,24 +586,31 @@ function vAdult(){
  const p=DB.profiles.find(x=>x.id===adultSel);
  let body='<div class="card"><p>Todavía no hay perfiles. Crea uno desde la pantalla de inicio.</p></div>';
  if(p){
-  const F=Object.values(p.f),n=F.reduce((s,x)=>s+x.n,0),c=F.reduce((s,x)=>s+x.c,0),ms=F.reduce((s,x)=>s+x.ms,0);
-  const m=mastered(p),last=p.rounds[p.rounds.length-1],R=p.rounds.slice(-20);
-  const hard=Object.entries(p.f).filter(([,x])=>x.n-x.c>0).sort((A,B)=>(B[1].n-B[1].c)-(A[1].n-A[1].c)||A[1].c/A[1].n-B[1].c/B[1].n).slice(0,10);
-  const cls=x=>!x?'':x.st>=3?'g':x.c/x.n>=.8?'y':x.c/x.n>=.5?'o':'r';
-  body=`<div class="card"><h3 style="margin-bottom:10px">Resumen de ${esc(p.name)}</h3><div class="tiles">
-  <div class="tile"><b>${p.maxLv}</b><span>nivel (de 10)</span></div>
-  <div class="tile"><b>${m}<small style="font-size:16px"> / 121</small></b><span>multiplicaciones dominadas (3 aciertos seguidos)</span></div>
-  <div class="tile"><b>${p.rounds.length}</b><span>rondas jugadas</span></div>
+  const o=adultOp,O=OPS[o],st=p.ops[o],F=Object.values(st.f);
+  const n=F.reduce((s,x)=>s+x.n,0),c=F.reduce((s,x)=>s+x.c,0),ms=F.reduce((s,x)=>s+x.ms,0);
+  const L=lvInfo(p,o),R=p.rounds.slice(-20),last=p.rounds[p.rounds.length-1];
+  const fails=p.rounds.flatMap(r=>r.items.filter(i=>!i.ok&&(i.o||'mul')===o).map(i=>({...i,d:r.d})));
+  let hard;
+  if(O.kind==='fact'){
+   const h=Object.entries(st.f).filter(([,x])=>x.n-x.c>0).sort((A,B)=>(B[1].n-B[1].c)-(A[1].n-A[1].c)||A[1].c/A[1].n-B[1].c/B[1].n).slice(0,10);
+   hard=h.length?`<table class="tbl"><tr><th>Operación</th><th class="n">Fallos</th><th class="n">Aciertos</th></tr>${h.map(([k,x])=>{const q=O.q(k);return`<tr><td>${q.t} = ${q.r}</td><td class="n">${x.n-x.c}</td><td class="n">${pct(x.c,x.n)}</td></tr>`}).join('')}</table>`:'<p class="note">Sin fallos registrados todavía.</p>';
+  }else{
+   const h=fails.slice(-10).reverse();
+   hard=h.length?`<table class="tbl"><tr><th>Operación</th><th>Respondió</th></tr>${h.map(i=>`<tr><td>${itemText(i)} = ${itemR(i)}</td><td>${i.v===null?'sin tiempo':i.v}</td></tr>`).join('')}</table>`:'<p class="note">Sin fallos registrados todavía.</p>';
+  }
+  const opName=r=>r.op==='mix'?'mezcla '+(r.ops||OPK).map(k=>OPS[k].sym).join(' '):OPS[r.op||'mul'].name.toLowerCase();
+  body=`<div class="card"><div class="tabs" style="margin-bottom:12px">${OPK.map(k=>`<button class="btn alt sm" data-op="${k}" aria-pressed="${k===o}">${OPS[k].sym} ${OPS[k].name}</button>`).join('')}</div>
+  <h3 style="margin-bottom:10px">${O.name}: resumen de ${esc(p.name)}</h3><div class="tiles">
+  <div class="tile"><b>${L.lv}<small style="font-size:16px"> / ${L.max}</small></b><span>nivel</span></div>
+  ${O.kind==='fact'?`<div class="tile"><b>${masteredFacts(p,o)}<small style="font-size:16px"> / ${O.total}</small></b><span>dominadas (3 aciertos seguidos)</span></div>`:`<div class="tile"><b>${O.cats.filter(c=>(st.f[c.id]||{}).m).length}<small style="font-size:16px"> / ${O.cats.length}</small></b><span>tipos dominados</span></div>`}
   <div class="tile"><b>${pct(c,n)}</b><span>aciertos (${c} de ${n})</span></div>
-  <div class="tile"><b>${n?(ms/n/1000).toFixed(1).replace('.',','):'–'} s</b><span>tiempo medio por respuesta</span></div>
-  <div class="tile"><b>${last?last.hits+'/'+last.n:'–'}</b><span>última ronda${last?' · '+fmtDate(last.d):''}</span></div></div></div>
-  <div class="card"><h3>Mapa de las tablas</h3><p class="note">Fila = primer número, columna = segundo. Toca una casilla para ver el detalle.</p>
-  <div class="legend" style="margin:8px 0"><span><i style="background:#2fa866"></i>dominada</span><span><i style="background:#ffd24a"></i>≥ 80 %</span><span><i style="background:#ff9b50"></i>50–79 %</span><span><i style="background:#e5484d"></i>&lt; 50 %</span><span><i style="background:#e9e9e9"></i>sin practicar</span></div>
-  <table class="hm"><tr><th>×</th>${ALL.map(b=>`<th>${b}</th>`).join('')}</tr>${ALL.map(a=>`<tr><th>${a}</th>${ALL.map(b=>{const x=p.f[a+'x'+b];return`<td><button class="${cls(x)}" data-k="${a}x${b}" aria-label="${a} por ${b}">${x?Math.round(100*x.c/x.n):''}</button></td>`}).join('')}</tr>`).join('')}</table>
-  <p id="cell" style="margin-top:8px;font-weight:700;min-height:1.5em"></p></div>
-  <div class="grid2"><div class="card"><h3 style="margin-bottom:8px">Le cuestan más</h3>${hard.length?`<table class="tbl"><tr><th>Operación</th><th class="n">Fallos</th><th class="n">Aciertos</th></tr>${hard.map(([k,x])=>`<tr><td>${k.replace('x',' × ')} = ${k.split('x')[0]*k.split('x')[1]}</td><td class="n">${x.n-x.c}</td><td class="n">${pct(x.c,x.n)}</td></tr>`).join('')}</table>`:'<p class="note">Sin fallos registrados todavía.</p>'}</div>
-  <div class="card"><h3 style="margin-bottom:8px">Últimas ${R.length} rondas</h3>${R.length?`<div class="hist">${R.map(r=>`<div style="height:${100*r.hits/r.n}%" title="${fmtDate(r.d)}: ${r.hits}/${r.n}"></div>`).join('')}</div><p class="note">Altura = aciertos sobre 10.</p>`:'<p class="note">Sin rondas todavía.</p>'}</div></div>
-  <div class="card"><h3 style="margin-bottom:8px">Historial</h3>${p.rounds.length?`<div class="scroll"><table class="tbl"><tr><th>Fecha</th><th class="n">Aciertos</th><th>Modo</th><th>Fallos</th></tr>${p.rounds.slice(-30).reverse().map(r=>`<tr><td style="white-space:nowrap">${fmtDate(r.d)}</td><td class="n">${r.hits}/${r.n}</td><td>${r.mode==='kb'?'teclado':'opciones'} · ${r.lim?r.lim+' s':'sin límite'}</td><td>${r.items.filter(i=>!i.ok).map(i=>i.a+'×'+i.b).join(', ')||'—'}</td></tr>`).join('')}</table></div>`:'<p class="note">Sin rondas todavía.</p>'}</div>
+  <div class="tile"><b>${secs(ms,n)}</b><span>tiempo medio por respuesta</span></div>
+  <div class="tile"><b>${effMode(p,o)==='kb'?'Teclado':'Opciones'}</b><span>forma de responder ahora</span></div>
+  <div class="tile"><b>${p.stars}</b><span>estrellas en total</span></div></div></div>
+  <div class="card"><h3>${O.kind==='fact'?'Mapa':o==='sum'?'Tipos de sumas':'Tipos de restas'}</h3>${O.kind==='fact'?factMap(p,o):catTable(p,o)}</div>
+  <div class="grid2"><div class="card"><h3 style="margin-bottom:8px">${O.kind==='fact'?'Le cuestan más':'Últimos fallos'}</h3>${hard}</div>
+  <div class="card"><h3 style="margin-bottom:8px">Últimas ${R.length} rondas (todas las operaciones)</h3>${R.length?`<div class="hist">${R.map(r=>`<div style="height:${100*r.hits/r.n}%" title="${fmtDate(r.d)}: ${r.hits}/${r.n}"></div>`).join('')}</div><p class="note">Altura = aciertos sobre 10.${last?' Última: '+last.hits+'/'+last.n+', '+fmtDate(last.d)+'.':''}</p>`:'<p class="note">Sin rondas todavía.</p>'}</div></div>
+  <div class="card"><h3 style="margin-bottom:8px">Historial (${p.rounds.length} rondas)</h3>${p.rounds.length?`<div class="scroll"><table class="tbl"><tr><th>Fecha</th><th>Operación</th><th class="n">Aciertos</th><th>Modo</th><th>Fallos</th></tr>${p.rounds.slice(-30).reverse().map(r=>`<tr><td style="white-space:nowrap">${fmtDate(r.d)}</td><td>${opName(r)}</td><td class="n">${r.hits}/${r.n}</td><td>${r.mode==='kb'?'teclado':r.mode==='mix'?'mixto':'opciones'} · ${r.lim?r.lim+' s':'sin límite'}</td><td>${r.items.filter(i=>!i.ok).map(i=>itemText(i).replace(/ /g,'')).join(', ')||'—'}</td></tr>`).join('')}</table></div>`:'<p class="note">Sin rondas todavía.</p>'}</div>
   <div class="card"><h3 style="margin-bottom:12px">Ajustes de ${esc(p.name)}</h3><div class="grid2">
   <label class="f">Tiempo por pregunta<select id="sTime">${TIMES.map(t=>`<option value="${t}" ${p.set.time===t?'selected':''}>${t?t+' segundos':'Sin límite'}</option>`).join('')}</select></label>
   <label class="f">Forma de responder<select id="sMode"><option value="auto" ${p.set.mode==='auto'?'selected':''}>Automática (opciones y, desde el nivel ${KB_LEVEL}, teclado)</option><option value="mc" ${p.set.mode==='mc'?'selected':''}>Siempre 4 opciones</option><option value="kb" ${p.set.mode==='kb'?'selected':''}>Siempre teclado</option></select></label>
@@ -525,21 +628,22 @@ function vAdult(){
  </div>`;
  $('#back').onclick=()=>{adultOk=false;go('profiles')};
  app.querySelectorAll('.tabs [data-id]').forEach(b=>b.onclick=()=>{adultSel=b.dataset.id;vAdult()});
+ app.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{adultOp=b.dataset.op;vAdult()});
  if(p){
-  const set=(f)=>{f();save();toast('Guardado')};
+  const set=f=>{f();save();toast('Guardado')};
   $('#sTime').onchange=e=>set(()=>p.set.time=+e.target.value);
   $('#sMode').onchange=e=>set(()=>p.set.mode=e.target.value);
   $('#sSnd').onchange=e=>set(()=>p.set.sound=e.target.value==='1');
   $('#sTheme').onchange=e=>set(()=>p.theme=e.target.value);
-  app.querySelectorAll('.hm button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,x=p.f[k],[a,c]=k.split('x');$('#cell').textContent=x?`${a} × ${c} = ${a*c}: ${x.n} veces, ${x.c} aciertos, racha actual ${x.st}, tiempo medio ${(x.ms/x.n/1000).toFixed(1).replace('.',',')} s`:`${a} × ${c} = ${a*c}: todavía no ha salido`});
-  $('#reset').onclick=async()=>{if(await ask(`¿Reiniciar todo el progreso de ${p.name}? Se borran estadísticas, nivel y estrellas.`,'Reiniciar',true)){Object.assign(p,{f:{},rounds:[],maxLv:1,stars:0});save();vAdult();toast('Progreso reiniciado')}};
+  app.querySelectorAll('.hm button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,x=p.ops[adultOp].f[k],q=OPS[adultOp].q(k);$('#cell').textContent=x?`${q.t} = ${q.r}: ${x.n} veces, ${x.c} aciertos, racha actual ${x.st}, tiempo medio ${secs(x.ms,x.n)}`:`${q.t} = ${q.r}: todavía no ha salido`});
+  $('#reset').onclick=async()=>{if(await ask(`¿Reiniciar todo el progreso de ${p.name}? Se borran estadísticas, niveles y estrellas de todas las operaciones.`,'Reiniciar',true)){for(const k of OPK)p.ops[k]={f:{},maxLv:1};p.rounds=[];p.stars=0;save();vAdult();toast('Progreso reiniciado')}};
   $('#del').onclick=async()=>{if(await ask(`¿Borrar el perfil de ${p.name}? No se puede deshacer.`,'Borrar',true)){DB.profiles=DB.profiles.filter(x=>x!==p);if(DB.cur===p.id)DB.cur=null;save();vAdult();toast('Perfil borrado')}};
  }
  const data=()=>JSON.stringify(DB);
- $('#exp').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data()],{type:'application/json'}));const d=new Date();a.download=`tablas-copia-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;document.body.appendChild(a);a.click();a.remove();toast('Copia descargada')}catch(e){toast('No se pudo descargar; usa «Copiar datos»')}};
+ $('#exp').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data()],{type:'application/json'}));const d=new Date();a.download=`mates-copia-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;document.body.appendChild(a);a.click();a.remove();toast('Copia descargada')}catch(e){toast('No se pudo descargar; usa «Copiar datos»')}};
  $('#cpy').onclick=async()=>{try{await navigator.clipboard.writeText(data());toast('Datos copiados')}catch(e){toast('No se pudo copiar')}};
- $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.profiles)||!d.profiles.every(x=>x&&x.id&&x.name&&x.f&&x.set&&Array.isArray(x.rounds)))throw 0;
-  if(await ask(`¿Sustituir los datos actuales por la copia (${d.profiles.length} perfiles)?`,'Restaurar',true)){DB={v:1,profiles:d.profiles,pin:typeof d.pin==='string'?d.pin:'',cur:null};save();adultOk=true;adultSel=null;vAdult();toast('Copia restaurada')}}catch(err){toast('Ese archivo no es una copia válida')}e.target.value=''};
+ $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.profiles)||!d.profiles.every(x=>x&&x.id&&x.name&&(x.f||x.ops)&&x.set&&Array.isArray(x.rounds)))throw 0;
+  if(await ask(`¿Sustituir los datos actuales por la copia (${d.profiles.length} perfiles)?`,'Restaurar',true)){DB=migrate({v:2,profiles:d.profiles,pin:typeof d.pin==='string'?d.pin:'',cur:null});save();adultOk=true;adultSel=null;vAdult();toast('Copia restaurada')}}catch(err){toast('Ese archivo no es una copia válida')}e.target.value=''};
  $('#setpin').onclick=()=>{const v=$('#np').value.trim();if(!/^\d{4}$/.test(v)){toast('El PIN debe tener 4 cifras');return}DB.pin=v;save();adultOk=true;vAdult();toast('PIN guardado')};
  if(DB.pin)$('#rmpin').onclick=()=>{DB.pin='';save();vAdult();toast('PIN quitado')};
 }
@@ -549,7 +653,8 @@ document.addEventListener('keydown',e=>{
  if(screen!=='game'||!G||layer.innerHTML)return;
  const fb=$('#fb');
  if(fb&&!fb.hidden){if(e.key==='Enter'||e.key===' '){const b=$('#nx');if(b&&!b.disabled){e.preventDefault();b.click()}}return}
- if(G.mode==='kb'){if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');else if(e.key==='Enter')key('ok')}
+ const q=G.qs[G.i];
+ if(q.mode==='kb'){if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');else if(e.key==='Enter')key('ok')}
  else if(/^[1-4]$/.test(e.key)){const b=$('#ans').querySelectorAll('.opt')[+e.key-1];if(b)b.click()}
 });
 window.addEventListener('popstate',()=>{
@@ -561,6 +666,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.lock){stopTimer();G.pausedLeft=G.lim-(performance.now()-G.t0)}else if(!document.hidden&&G&&!G.lock&&G.pausedLeft!=null){G.t0=performance.now()-(G.lim-G.pausedLeft);G.pausedLeft=null;startTimer()}});
 
 /* ---------- arranque ---------- */
+save();
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 try{history.replaceState({s:'start'},'')}catch(e){}
 go(curP()?'menu':'profiles');

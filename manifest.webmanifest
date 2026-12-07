@@ -1,7 +1,7 @@
 {
-  "name": "Tablas de multiplicar",
-  "short_name": "Tablas",
-  "description": "Aprende las tablas de multiplicar del 0 al 10 jugando.",
+  "name": "Mates jugando",
+  "short_name": "Mates",
+  "description": "Tablas, divisiones, sumas y restas para aprender jugando.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

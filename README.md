@@ -1,6 +1,6 @@
-# Tablas de multiplicar
+# Mates jugando
 
-App web instalable (PWA) para que niños de 8 a 12 años aprendan las tablas de multiplicar del 0 al 10. Funciona sin conexión y guarda el progreso solo en el dispositivo.
+App web instalable (PWA) para que niños de 8 a 12 años practiquen tablas de multiplicar (0 a 10), divisiones exactas, sumas y restas hasta 100, por separado o mezcladas. Temas: dragones, baloncesto y lagartija. Funciona sin conexión y guarda el progreso solo en el dispositivo.
 
 **Dirección de la app:** https://oskarinversion.github.io/tablas-app/
 
@@ -14,4 +14,4 @@ App web instalable (PWA) para que niños de 8 a 12 años aprendan las tablas de 
 - En Zona de adultos > Copia de seguridad puedes descargar una copia y restaurarla.
 
 ## Actualizar
-Cuando cambies archivos, sube en `sw.js` el valor de `VERSION` (por ejemplo `tablas-v2`). GitHub Pages publica los cambios de la rama `main` en uno o dos minutos y la app se actualiza la siguiente vez que se abra con internet.
+Cuando cambies archivos, sube en `sw.js` el valor de `VERSION` (por ejemplo `tablas-v3`). GitHub Pages publica los cambios de la rama `main` en uno o dos minutos y la app se actualiza la siguiente vez que se abra con internet.
