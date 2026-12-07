@@ -108,6 +108,7 @@ input:focus{border-color:var(--acc);outline:0}
 .qcard{position:relative;background:var(--card);border-radius:30px;padding:16px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center}
 .qcard .mascot{width:clamp(80px,18vw,130px);height:clamp(80px,18vw,130px)}
 .q{font-size:clamp(60px,17vw,132px);font-weight:800;line-height:1;letter-spacing:.02em;white-space:nowrap}
+.say{position:absolute;top:12px;right:12px;width:52px;height:52px;border-radius:16px;border:0;background:var(--bg);color:var(--ink);display:grid;place-items:center}
 .disp{margin-top:6px;min-width:3.2ch;font-size:clamp(46px,12vw,90px);font-weight:800;line-height:1.05;border-bottom:6px solid var(--bg2);padding:0 12px;color:var(--acc);min-height:1.1em}
 .burst{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 .burst svg{width:58%;max-width:240px;animation:burst .8s ease-out forwards}
@@ -240,7 +241,7 @@ function migrate(d){
  for(const p of d.profiles){
   if(!p.ops){p.ops={mul:{f:p.f||{},maxLv:p.maxLv||1}};delete p.f;delete p.maxLv}
   for(const o of OPK)if(!p.ops[o])p.ops[o]={f:{},maxLv:1};
-  p.set=Object.assign({time:10,mode:'auto',sound:true,tables:ALL.slice()},p.set||{});
+  p.set=Object.assign({time:10,mode:'auto',sound:true,tables:ALL.slice(),voice:true},p.set||{});
   if(!Array.isArray(p.set.ops))p.set.ops=p.set.op==='mix'?OPK.slice():[p.set.op];
   p.set.ops=OPK.filter(o=>p.set.ops.includes(o));if(!p.set.ops.length)p.set.ops=['mul'];delete p.set.op;
   p.theme=THEME_MAP[p.theme]||p.theme;if(!THEMES[p.theme])p.theme='dragones';
@@ -253,7 +254,7 @@ function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.is
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('No se ha podido guardar el progreso')}}
 let DB;
 const curP=()=>DB.profiles.find(p=>p.id===DB.cur)||null;
-function newProfile(name,theme){const ops={};for(const o of OPK)ops[o]={f:{},maxLv:1};return{id:'p'+Date.now().toString(36)+rnd(1e4),name,theme,created:Date.now(),set:{time:10,mode:'auto',sound:true,tables:ALL.slice(),ops:['mul']},ops,rounds:[],stars:0,points:0,best:0}}
+function newProfile(name,theme){const ops={};for(const o of OPK)ops[o]={f:{},maxLv:1};return{id:'p'+Date.now().toString(36)+rnd(1e4),name,theme,created:Date.now(),set:{time:10,mode:'auto',sound:true,voice:true,tables:ALL.slice(),ops:['mul']},ops,rounds:[],stars:0,points:0,best:0}}
 const masteredFacts=(p,o)=>OPS[o].all().filter(k=>(p.ops[o].f[k]||{}).st>=3).length;
 const lvThresh=o=>LV.map(t=>Math.round(t*OPS[o].total/121));
 const levelFor=(o,m)=>lvThresh(o).filter(t=>m>=t).length;
@@ -354,6 +355,28 @@ function snd(type){
  }catch(e){}
 }
 
+/* ---------- voz: lee la operación en español ---------- */
+const TTS='speechSynthesis' in window;
+let VOICE=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^es/i.test(x.lang));VOICE=v.find(x=>/es[-_]ES/i.test(x.lang)&&x.localService)||v.find(x=>/es[-_]ES/i.test(x.lang))||v.find(x=>x.localService)||v[0]||null}catch(e){}}
+if(TTS){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+const sayText=t=>t.replace(/×/g,' por ').replace(/÷/g,' entre ').replace(/\+/g,' más ').replace(/−/g,' menos ').replace(/=/g,' es ');
+function speak(t,done){
+ const p=curP();
+ if(!TTS||!p||!p.set.voice){done&&done();return}
+ let fired=false;const fin=()=>{if(!fired){fired=true;done&&done()}};
+ try{
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(sayText(t));u.lang='es-ES';if(VOICE)u.voice=VOICE;u.rate=.95;
+  u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);
+  setTimeout(fin,4000); // por si el sistema no avisa al terminar
+ }catch(e){fin()}
+}
+const PRAISE=['¡Muy bien!','¡Correcto!','¡Genial!','¡Perfecto!','¡Bien hecho!','¡Eso es!'];
+const praise=()=>speak(PRAISE[rnd(PRAISE.length)]);
+const hush=()=>{try{TTS&&speechSynthesis.cancel()}catch(e){}};
+const SPK='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+
 /* ---------- utilidades de interfaz ---------- */
 function toast(msg){const d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 function ask(msg,okText='Sí',danger=false){return new Promise(res=>{
@@ -370,6 +393,7 @@ const starI=STAR.replace('<svg','<svg class="star"');
 let screen='',G=null,installEvt=null;
 function go(name,arg){
  if(G&&name!=='game'){stopTimer();G=null}
+ hush();
  screen=name;layer.innerHTML='';
  try{if(history.state?.s!==name)history.pushState({s:name},'')}catch(e){}
  ({profiles:vProfiles,edit:vEdit,menu:vMenu,game:vGame,review:vReview,results:vResults,adult:vAdult}[name])(arg);
@@ -469,9 +493,10 @@ function vGame(){
  app.innerHTML=`<section class="game">
  <div class="gtop"><button class="icon" id="quit" aria-label="Salir de la ronda">✕</button><div class="dots" id="dots">${G.qs.map(()=>'<span class="dot"></span>').join('')}</div><div class="pts" aria-label="Puntos"><span id="score">0</span><small>puntos</small></div></div>
  <div class="tbar ${G.lim?'':'off'}" id="tbar"><i id="tfill"></i></div>
- <div class="gmain"><div class="qcard" id="qcard">${art(p.theme)}<div class="q" id="q" aria-live="polite"></div><div class="disp" id="disp"></div></div><div id="ans"></div></div>
+ <div class="gmain"><div class="qcard" id="qcard">${p.set.voice&&TTS?'<button class="say" id="say" aria-label="Repetir en voz alta">'+SPK+'</button>':''}${art(p.theme)}<div class="q" id="q" aria-live="polite"></div><div class="disp" id="disp"></div></div><div id="ans"></div></div>
  <div class="fb" id="fb" hidden></div></section>`;
  $('#quit').onclick=quitGame;
+ const sb=$('#say');if(sb)sb.onclick=()=>{if(G&&!G.lock)speak(G.qs[G.i].t)};
  askQ();
 }
 async function quitGame(){
@@ -495,7 +520,10 @@ function askQ(){
   ans.querySelectorAll('button').forEach(b=>b.onclick=()=>key(b.dataset.k));
   showTyped();
  }
- G.t0=performance.now();startTimer();
+ G.t0=performance.now();
+ // el tiempo (y la rapidez para los puntos) empieza a contar cuando termina de leer
+ if(G.p.set.voice&&TTS){const g=G,idx=G.i;speak(q.t+'?',()=>{if(G===g&&G.i===idx&&!G.lock){G.t0=performance.now();startTimer()}})}
+ else startTimer();
 }
 function showTyped(){const d=$('#disp');if(d)d.textContent=G.typed||'?'}
 function key(k){
@@ -520,7 +548,7 @@ function startTimer(){
  raf=requestAnimationFrame(loop);
 }
 function answer(v,btn){
- if(!G||G.lock)return;G.lock=true;stopTimer();
+ if(!G||G.lock)return;G.lock=true;stopTimer();hush();
  const q=G.qs[G.i],r=q.r,ok=v===r,ms=Math.min(G.lim||6e4,Math.round(performance.now()-G.t0));
  record(G.p.ops[q.o],q.k,ok,ms,OPS[q.o].kind==='cat');
  const pts=points(q,ok,ms);G.pts=(G.pts||0)+pts;
@@ -533,13 +561,14 @@ function answer(v,btn){
   $('#q').textContent=`${q.t} = ${r}`;
   const T=THEMES[G.p.theme];toast(`${T.cheer[rnd(T.cheer.length)]} +${pts} puntos`);
   $('#score').textContent=fmtN(G.pts);
-  setTimeout(next,1000);
+  praise();
+  setTimeout(next,G.p.set.voice&&TTS?1400:1000);
  }else{
   dot.classList.add('no');snd('bad');
   const fb=$('#fb');
   fb.innerHTML=`<div class="fbc" role="alertdialog" aria-live="assertive"><p class="t">${v===null?'¡Se acabó el tiempo!':'¡Casi!'}</p>${art(G.p.theme)}<p class="eq">${q.t} = <b>${r}</b></p><p class="you">${v===null?'No pasa nada, la próxima vez saldrá.':'Tú pusiste '+v+'. ¡Recuérdalo para la próxima!'}</p><button class="btn big" id="nx" disabled>Seguir</button></div>`;
   fb.querySelector('.mascot').style.cssText='width:90px;height:90px;margin:0 auto';
-  fb.hidden=false;
+  fb.hidden=false;speak(`${q.t} = ${r}`);
   setTimeout(()=>{const b=$('#nx');if(b){b.disabled=false;b.focus();b.onclick=()=>{fb.hidden=true;next()}}},900);
  }
  save();
@@ -570,14 +599,14 @@ function vReview(g){
  $('#skip').onclick=()=>go('results',g);
  const show=()=>{
   if(screen!=='review')return;
-  const q=list[i];$('#rc').textContent=`${i+1} de ${list.length}`;$('#q').textContent=q.t;$('#rmsg').textContent='';
+  const q=list[i];$('#rc').textContent=`${i+1} de ${list.length}`;$('#q').textContent=q.t;$('#rmsg').textContent='';speak(q.t+'?');
   const ans=$('#ans');let done=false;
   ans.innerHTML=choices(q.r,q.ex,3,q.v).map(v=>`<button class="opt" data-v="${v}">${v}</button>`).join('');
   ans.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
    if(done)return;done=true;const ok=+b.dataset.v===q.r;
    ans.querySelectorAll('.opt').forEach(x=>{if(+x.dataset.v===q.r)x.classList.add('right');else if(x===b)x.classList.add('wrong')});
    $('#q').textContent=`${q.t} = ${q.r}`;
-   if(ok){g.rev.ok++;snd('ok');$('#rmsg').textContent='¡Ahora sí!'}else{snd('bad');$('#rmsg').textContent=`Era ${q.r}. ¡La próxima vez saldrá!`}
+   hush();if(ok){g.rev.ok++;snd('ok');praise();$('#rmsg').textContent='¡Ahora sí!'}else{snd('bad');speak(`${q.t} = ${q.r}`);$('#rmsg').textContent=`Era ${q.r}. ¡La próxima vez saldrá!`}
    setTimeout(()=>{if(screen!=='review')return;i++;if(i<list.length)show();else go('results',g)},ok?1000:2200);
   });
  };
@@ -662,6 +691,7 @@ function vAdult(){
   <div class="card"><h3 style="margin-bottom:12px">Ajustes de ${esc(p.name)}</h3><div class="grid2">
   <label class="f">Tiempo por pregunta<select id="sTime">${TIMES.map(t=>`<option value="${t}" ${p.set.time===t?'selected':''}>${t?t+' segundos':'Sin límite'}</option>`).join('')}</select></label>
   <label class="f">Forma de responder<select id="sMode"><option value="auto" ${p.set.mode==='auto'?'selected':''}>Automática (opciones y, desde el nivel ${KB_LEVEL}, teclado)</option><option value="mc" ${p.set.mode==='mc'?'selected':''}>Siempre 4 opciones</option><option value="kb" ${p.set.mode==='kb'?'selected':''}>Siempre teclado</option></select></label>
+  <label class="f">Leer la operación en voz alta<select id="sVoice"><option value="1" ${p.set.voice?'selected':''}>Sí</option><option value="0" ${p.set.voice?'':'selected'}>No</option></select><span class="note" style="font-weight:500">${!TTS?'Este navegador no puede leer en voz alta.':!VOICE?'No se ha encontrado una voz en español en este dispositivo.':VOICE.localService?'Voz en español instalada: funciona sin internet.':'La voz en español puede necesitar internet.'}</span></label>
   <label class="f">Sonido<select id="sSnd"><option value="1" ${p.set.sound?'selected':''}>Activado</option><option value="0" ${p.set.sound?'':'selected'}>Desactivado</option></select></label>
   <label class="f">Tema<select id="sTheme">${Object.entries(THEMES).map(([k,t])=>`<option value="${k}" ${p.theme===k?'selected':''}>${t.name}</option>`).join('')}</select></label></div>
   <div class="row" style="margin-top:16px"><button class="btn alt sm" id="reset">Reiniciar progreso</button><button class="btn danger sm" id="del">Borrar perfil</button></div></div>`;
@@ -681,6 +711,7 @@ function vAdult(){
   const set=f=>{f();save();toast('Guardado')};
   $('#sTime').onchange=e=>set(()=>p.set.time=+e.target.value);
   $('#sMode').onchange=e=>set(()=>p.set.mode=e.target.value);
+  $('#sVoice').onchange=e=>set(()=>p.set.voice=e.target.value==='1');
   $('#sSnd').onchange=e=>set(()=>p.set.sound=e.target.value==='1');
   $('#sTheme').onchange=e=>set(()=>p.theme=e.target.value);
   app.querySelectorAll('.hm button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,x=p.ops[adultOp].f[k],q=OPS[adultOp].q(k);$('#cell').textContent=x?`${q.t} = ${q.r}: ${x.n} veces, ${x.c} aciertos, racha actual ${x.st}, tiempo medio ${secs(x.ms,x.n)}`:`${q.t} = ${q.r}: todavía no ha salido`});
