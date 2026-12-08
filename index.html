@@ -69,6 +69,7 @@ p{margin:.3em 0}
 .tcard{border:4px solid transparent;border-radius:22px;padding:10px 6px;background:var(--card);box-shadow:0 5px 0 rgba(0,0,0,.1);display:flex;flex-direction:column;align-items:center;font-weight:700;font-size:18px;line-height:1.1}
 .tcard .mascot{width:min(110px,100%);aspect-ratio:1}
 .tcard[aria-pressed=true]{border-color:var(--acc)}
+.guides{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
 .tcard small{font-weight:500;font-size:14px;opacity:.7}
 label.f{display:flex;flex-direction:column;gap:6px;font-weight:700}
 input[type=text],input[type=password],select{font-size:20px;padding:10px 14px;border-radius:14px;border:3px solid rgba(0,0,0,.15);background:#fff;min-height:52px;width:100%}
@@ -343,7 +344,7 @@ function migrate(d){
   p.stars=p.stars||0;p.points=p.points||0;p.best=p.best||0;
   p.les=p.les||{};for(const o of OPK)if(!Array.isArray(p.les[o]))p.les[o]=[];
   p.daily=Object.assign({streak:0,best:0,last:null,shields:0,goalDays:0,xp:{}},p.daily||{});
-  p.medals=p.medals||{};if(!p.set.goal)p.set.goal=2000;if(!OPS[p.set.path])p.set.path='mul';
+  p.medals=p.medals||{};if(!p.set.goal)p.set.goal=2000;if(!OPS[p.set.path])p.set.path='mul';if(!GUIDES[p.set.guide])p.set.guide='dorian';
  }
  return d;
 }
@@ -458,7 +459,25 @@ const DORIAN=`<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy=
 <path d="M34 46Q50 26 64 4q6 4 4 10-2 8 6 18 6 8 12 14z" fill="#2a86a6"/><path d="M64 4q8 2 10 10-4-4-8-2z" fill="#1f6f8b"/>
 <ellipse cx="60" cy="47" rx="32" ry="6.5" fill="#1f6f8b"/><path d="M38 41q22 7 44 0l1 5q-23 7-46 0z" fill="#ffc21a"/>
 <g fill="#ffe14d"><path d="M56 24l1.4 3 3.2.4-2.4 2.2.6 3.2-2.8-1.6-2.8 1.6.6-3.2-2.4-2.2 3.2-.4z"/><circle cx="68" cy="32" r="1.6"/><circle cx="48" cy="36" r="1.4"/><circle cx="63" cy="15" r="1.2"/></g></svg>`;
-const dorian=(cls='')=>`<div class="mascot ${cls}">${DORIAN}</div>`;
+const FROG=`<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="114" rx="36" ry="5" fill="#000" opacity=".14"/>
+<ellipse cx="30" cy="100" rx="16" ry="10" fill="#3f9e3d"/><ellipse cx="90" cy="100" rx="16" ry="10" fill="#3f9e3d"/>
+<ellipse cx="60" cy="84" rx="30" ry="25" fill="#5cc45a"/><ellipse cx="60" cy="90" rx="19" ry="15" fill="#dff7cf"/>
+<g fill="#3f9e3d"><ellipse cx="44" cy="108" rx="9" ry="5"/><ellipse cx="76" cy="108" rx="9" ry="5"/></g>
+<ellipse cx="60" cy="56" rx="36" ry="23" fill="#6fd16a"/>
+<circle cx="39" cy="36" r="14" fill="#6fd16a"/><circle cx="81" cy="36" r="14" fill="#6fd16a"/>
+<circle cx="39" cy="35" r="10" fill="#fff"/><circle cx="81" cy="35" r="10" fill="#fff"/><circle cx="41" cy="37" r="5.4" fill="#14301a"/><circle cx="83" cy="37" r="5.4" fill="#14301a"/><circle cx="42.6" cy="34.6" r="1.8" fill="#fff"/><circle cx="84.6" cy="34.6" r="1.8" fill="#fff"/>
+<g fill="#4fb04c"><circle cx="52" cy="46" r="2.4"/><circle cx="66" cy="44" r="1.8"/><circle cx="74" cy="50" r="2"/></g>
+<circle cx="34" cy="62" r="5" fill="#ff8f9b" opacity=".55"/><circle cx="86" cy="62" r="5" fill="#ff8f9b" opacity=".55"/>
+<path d="M36 60q24 22 48 0" stroke="#1e5a22" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M52 68q8 7 16 0q-4 8-8 8t-8-8z" fill="#ff7a8a"/>
+<path d="M44 20l4-6 4 6 4-7 4 7 4-6 4 6v5H44z" fill="#ffc21a" stroke="#d99a00" stroke-width="1"/></svg>`;
+const GUIDES={
+ dorian:{name:'Dorian',who:'el mago',svg:()=>DORIAN},
+ brasa:{name:'Brasa',who:'la dragona',svg:()=>ART.dragones},
+ croqui:{name:'Croqui',who:'la rana reina',svg:()=>FROG},
+ lola:{name:'Lola',who:'la lagartija',svg:()=>ART.lagartija},
+ bote:{name:'Bote',who:'el balón',svg:()=>ART.baloncesto}};
+const gOf=p=>GUIDES[p&&p.set&&p.set.guide]||GUIDES.dorian;
+const dorian=(cls='',p=curP())=>`<div class="mascot ${cls}">${gOf(p).svg()}</div>`;
 const art=(t,cls='')=>`<div class="mascot ${cls}">${ART[t]||ART.dragones}</div>`;
 function setTheme(t){document.body.dataset.theme=t||'';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t&&THEMES[t]?THEMES[t].color:'#ff7a2f'}
 DB=load();
@@ -523,8 +542,8 @@ function go(name,arg){
 function vProfiles(){
  setTheme('');
  app.innerHTML=`<div class="wrap">
- <div class="hero"><div><h1>Mates jugando</h1><p style="font-size:20px">¡Hola! Soy <b>Dorian</b>, el mago de los números. Practicaremos tablas, divisiones, sumas y restas. ¿Quién juega hoy? Toca tu perfil.</p></div>
- ${dorian('bob')}</div>
+ <div class="hero"><div><h1>Mates jugando</h1><p style="font-size:20px">¡Hola! Soy <b>Dorian</b>, el mago de los números. Practicaremos tablas, divisiones, sumas y restas. Cada uno puede elegir su guía: yo, Brasa, Croqui, Lola o Bote. ¿Quién juega hoy? Toca tu perfil.</p></div>
+ <div class="mascot bob">${DORIAN}</div></div>
  <div class="plist">${DB.profiles.map(p=>`<button class="pcard" data-id="${esc(p.id)}">${art(p.theme)}<b>${esc(p.name)}</b><small>${starI} ${p.stars} · récord ${fmtN(p.best)}</small></button>`).join('')}
  <button class="pcard add" id="add"><span>+</span>Nuevo perfil</button></div>
  <div class="row"><button class="btn alt sm" id="adult">Zona de adultos</button><span class="sp"></span>${installEvt?'<button class="btn sm" id="inst">Instalar la app</button>':''}</div>
@@ -538,20 +557,22 @@ function vProfiles(){
 /* ---------- pantalla: crear/editar perfil ---------- */
 function vEdit(id){
  const p=id?DB.profiles.find(x=>x.id===id):null;
- let theme=p?p.theme:'dragones';
+ let theme=p?p.theme:'dragones',guide=p?(p.set.guide||'dorian'):'dorian';
  setTheme(theme);
  app.innerHTML=`<div class="wrap">
  <div class="top"><button class="icon" id="back" aria-label="Volver">←</button><h2>${p?'Editar perfil':'Nuevo perfil'}</h2></div>
  <div class="card" style="display:flex;flex-direction:column;gap:18px">
  <label class="f">¿Cómo te llamas?<input type="text" id="nm" maxlength="20" autocomplete="off" value="${p?esc(p.name):''}" placeholder="Tu nombre"></label>
  <div><p style="font-weight:700;margin-bottom:8px">Elige tu tema</p><div class="themes">${Object.entries(THEMES).map(([k,t])=>`<button class="tcard" data-t="${k}" aria-pressed="${k===theme}">${art(k)}${t.name}<small>${t.sub}</small></button>`).join('')}</div></div>
+ <div><p style="font-weight:700;margin-bottom:8px">Elige a tu guía</p><div class="themes guides">${Object.entries(GUIDES).map(([k,g])=>`<button class="tcard" data-g="${k}" aria-pressed="${k===guide}"><div class="mascot">${g.svg()}</div>${g.name}<small>${g.who}</small></button>`).join('')}</div></div>
  <button class="btn big" id="ok">${p?'Guardar':'¡Crear perfil!'}</button></div></div>`;
- app.querySelectorAll('.tcard').forEach(b=>b.onclick=()=>{theme=b.dataset.t;setTheme(theme);app.querySelectorAll('.tcard').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ app.querySelectorAll('.tcard[data-t]').forEach(b=>b.onclick=()=>{theme=b.dataset.t;setTheme(theme);app.querySelectorAll('.tcard[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ app.querySelectorAll('.tcard[data-g]').forEach(b=>b.onclick=()=>{guide=b.dataset.g;app.querySelectorAll('.tcard[data-g]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
  $('#back').onclick=()=>go(p?'menu':'profiles');
  $('#ok').onclick=()=>{
   const name=$('#nm').value.trim();
   if(!name){toast('Escribe tu nombre');$('#nm').focus();return}
-  if(p){p.name=name;p.theme=theme}else{const n=newProfile(name,theme);DB.profiles.push(n);DB.cur=n.id;try{navigator.storage?.persist?.()}catch(e){}}
+  if(p){p.name=name;p.theme=theme;p.set.guide=guide}else{const n=newProfile(name,theme);n.set.guide=guide;DB.profiles.push(n);DB.cur=n.id;try{navigator.storage?.persist?.()}catch(e){}}
   save();go('menu');
  };
  if(!p)setTimeout(()=>$('#nm')?.focus(),50);
@@ -615,12 +636,12 @@ function vMenu(){
  <div class="top"><button class="icon" id="back" aria-label="Cambiar de perfil">←</button><b style="font-size:22px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</b>
  <span class="stat" title="Racha de días">${FLAME}<b>${st}</b></span><span class="stat" title="Meta de hoy">${ring(xp,goal)}<small>${fmtN(xp)}<br>/ ${fmtN(goal)}</small></span></div>
  <div class="ops pathops" id="pops">${OPK.map(k=>`<button class="opb" data-o="${k}" aria-pressed="${k===o}"><b>${OPS[k].sym}</b>${OPS[k].name}<small>${lesDone(p,k)}/${PATHS[k].length}</small></button>`).join('')}</div>
- <div class="hello card"><div>${dorian('bob')}</div><div><p class="note" style="font-weight:700">Dorian dice:</p><p style="font-weight:800;font-size:20px">${cur<0?'¡Has completado todo el camino!':xp>=goal?'¡Meta de hoy cumplida! Sigue si quieres.':st?`¡Llevas ${st} ${st===1?'día':'días'} seguidos! Juega hoy para no perder la racha.`:`¡Hola, ${esc(p.name)}! Vamos a hacer magia con los números.`}</p>
+ <div class="hello card"><div>${dorian('bob')}</div><div><p class="note" style="font-weight:700">${gOf(p).name} dice:</p><p style="font-weight:800;font-size:20px">${cur<0?'¡Has completado todo el camino!':xp>=goal?'¡Meta de hoy cumplida! Sigue si quieres.':st?`¡Llevas ${st} ${st===1?'día':'días'} seguidos! Juega hoy para no perder la racha.`:`¡Hola, ${esc(p.name)}! Vamos a hacer magia con los números.`}</p>
  <p class="note">${cur<0?'Repite lecciones para conseguir 3 coronas en todas.':`Siguiente: ${P[cur].name}`}</p></div></div>
  <div class="path" id="path">${P.map((l,i)=>{const c=p.les[o][i]||0,open=lesOpen(p,o,i),isCur=i===cur;
   return`<div class="node" style="--x:${ZIG[i%ZIG.length]}px"><button class="nb ${l.rev?'rev':''} ${c?'done':''} ${isCur?'cur':''} ${open?'':'lock'}" data-i="${i}" aria-label="${esc(l.name)}${open?'':' (bloqueada)'}">${open?(l.rev?'<span>★</span>':`<span>${i+1}</span>`):LOCK}</button>${c?crowns(c):''}<p>${esc(l.name)}</p></div>`}).join('')}</div>
  <div class="row"><button class="btn alt" id="free" style="flex:1">Práctica libre</button><button class="btn alt" id="med">Medallas ${nMed}/${MEDALS.length}</button></div>
- <div class="row"><button class="link" id="ed">Cambiar tema o nombre</button></div>
+ <div class="row"><button class="link" id="ed">Cambiar nombre, tema o guía</button></div>
  </div>`;
  $('#back').onclick=()=>{DB.cur=null;save();go('profiles')};
  $('#ed').onclick=()=>go('edit',p.id);
@@ -768,7 +789,7 @@ function vReview(g){
  const list=g.res.map((x,i)=>({...g.qs[i],v:x.v,ok:x.ok})).filter(x=>!x.ok);
  let i=0;g.rev={n:list.length,ok:0};
  app.innerHTML=`<section class="game">
- <div class="gtop"><button class="btn alt sm" id="skip">Saltar repaso</button><div class="sp" style="text-align:center;font-weight:800;font-size:20px">Repaso con Dorian <span id="rc"></span></div></div>
+ <div class="gtop"><button class="btn alt sm" id="skip">Saltar repaso</button><div class="sp" style="text-align:center;font-weight:800;font-size:20px">Repaso con ${gOf(p).name} <span id="rc"></span></div></div>
  <p class="note" style="text-align:center">No cuenta para las estrellas ni para los puntos. ¡Es solo para practicar!</p>
  <div class="gmain"><div class="qcard" id="qcard">${dorian()}<div class="q" id="q"></div><p id="rmsg" style="font-size:20px;font-weight:700;min-height:1.5em"></p></div><div id="ans" class="mc r3"></div></div></section>`;
  $('#skip').onclick=()=>go('results',g);
