@@ -460,6 +460,8 @@ const DORIAN=`<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy=
 <ellipse cx="60" cy="47" rx="32" ry="6.5" fill="#1f6f8b"/><path d="M38 41q22 7 44 0l1 5q-23 7-46 0z" fill="#ffc21a"/>
 <g fill="#ffe14d"><path d="M56 24l1.4 3 3.2.4-2.4 2.2.6 3.2-2.8-1.6-2.8 1.6.6-3.2-2.4-2.2 3.2-.4z"/><circle cx="68" cy="32" r="1.6"/><circle cx="48" cy="36" r="1.4"/><circle cx="63" cy="15" r="1.2"/></g></svg>`;
 const FROG=`<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="114" rx="36" ry="5" fill="#000" opacity=".14"/>
+<path d="M36 76Q20 50 2 44q8 10 6 18-8-2-6 6 8 0 6 8-6 2-2 8 14-4 32 0z" fill="#8a5cd6"/><path d="M84 76q16-26 34-32-8 10-6 18 8-2 6 6-8 0-6 8 6 2 2 8-14-4-32 0z" fill="#8a5cd6"/>
+<path d="M34 74L8 50M34 76L6 66M34 78L10 82M86 74l26-24M86 76l28-10M86 78l24 4" stroke="#6a3fb5" stroke-width="2" stroke-linecap="round"/>
 <ellipse cx="30" cy="100" rx="16" ry="10" fill="#3f9e3d"/><ellipse cx="90" cy="100" rx="16" ry="10" fill="#3f9e3d"/>
 <ellipse cx="60" cy="84" rx="30" ry="25" fill="#5cc45a"/><ellipse cx="60" cy="90" rx="19" ry="15" fill="#dff7cf"/>
 <g fill="#3f9e3d"><ellipse cx="44" cy="108" rx="9" ry="5"/><ellipse cx="76" cy="108" rx="9" ry="5"/></g>
@@ -469,11 +471,13 @@ const FROG=`<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="1
 <g fill="#4fb04c"><circle cx="52" cy="46" r="2.4"/><circle cx="66" cy="44" r="1.8"/><circle cx="74" cy="50" r="2"/></g>
 <circle cx="34" cy="62" r="5" fill="#ff8f9b" opacity=".55"/><circle cx="86" cy="62" r="5" fill="#ff8f9b" opacity=".55"/>
 <path d="M36 60q24 22 48 0" stroke="#1e5a22" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M52 68q8 7 16 0q-4 8-8 8t-8-8z" fill="#ff7a8a"/>
-<path d="M44 20l4-6 4 6 4-7 4 7 4-6 4 6v5H44z" fill="#ffc21a" stroke="#d99a00" stroke-width="1"/></svg>`;
+<path d="M44 20l4-6 4 6 4-7 4 7 4-6 4 6v5H44z" fill="#ffc21a" stroke="#d99a00" stroke-width="1"/>
+<g><path d="M82 62q14-12 36-10-8 4-6 8 6 0 8 4-8 2-6 7 4 2 4 6-18 6-36-15z" fill="#ff6a1a"/><path d="M84 63q12-6 24-5-4 3-2 6 4 1 4 3-6 1-4 4-10 2-22-8z" fill="#ffd23f"/>
+<animateTransform attributeName="transform" type="scale" values="1 1;1.04 .96;1 1" dur=".5s" repeatCount="indefinite" additive="sum"/></g></svg>`;
 const GUIDES={
  dorian:{name:'Dorian',who:'el mago',svg:()=>DORIAN},
  brasa:{name:'Brasa',who:'la dragona',svg:()=>ART.dragones},
- croqui:{name:'Croqui',who:'la rana reina',svg:()=>FROG},
+ croqui:{name:'Croqui',who:'la rana dragón',svg:()=>FROG},
  lola:{name:'Lola',who:'la lagartija',svg:()=>ART.lagartija},
  bote:{name:'Bote',who:'el balón',svg:()=>ART.baloncesto}};
 const gOf=p=>GUIDES[p&&p.set&&p.set.guide]||GUIDES.dorian;
