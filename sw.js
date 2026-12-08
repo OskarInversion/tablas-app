@@ -1,6 +1,6 @@
 // Service worker: guarda la app para que funcione sin conexión.
 // Cambia VERSION cuando actualices los archivos para que se descargue la versión nueva.
-const VERSION = 'tablas-v5';
+const VERSION = 'tablas-v6';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
