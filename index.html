@@ -83,7 +83,8 @@ input:focus{border-color:var(--acc);outline:0}
 .chip{min-width:52px;min-height:52px;border-radius:16px;border:3px solid rgba(0,0,0,.12);background:#fff;font-size:22px;font-weight:800}
 .chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .chip.all{padding:0 16px}
-.ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.opb b svg{display:block;margin:0 auto}
 @media(max-width:520px){.ops{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .opb{border:3px solid rgba(0,0,0,.12);background:#fff;border-radius:20px;min-height:88px;font-size:18px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:6px}
 .opb b{font-size:40px;line-height:1}
@@ -151,6 +152,15 @@ input:focus{border-color:var(--acc);outline:0}
 .mc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .opt{border:0;border-radius:24px;background:var(--card);font-size:clamp(40px,10vw,64px);font-weight:800;min-height:clamp(88px,18vw,130px);box-shadow:0 7px 0 rgba(0,0,0,.14);transition:transform .08s}
 .opt:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.q.qx{white-space:normal;line-height:1.1;display:flex;justify-content:center}
+.q .clk{width:min(250px,62vw);height:auto}
+.qw{font-size:clamp(30px,7.5vw,48px);font-weight:800;text-wrap:balance}
+.dig{font-family:ui-monospace,Menlo,monospace;font-size:clamp(56px,15vw,100px);font-weight:800;background:#1d2a30;color:#7dffb0;border-radius:18px;padding:4px 22px;letter-spacing:.04em}
+.dig.sm{font-size:40px;display:inline-block;padding:2px 14px}
+.mc.ow .opt{font-size:clamp(19px,4.8vw,26px);line-height:1.15;padding:10px;min-height:84px}
+.mc.oc .opt{padding:8px;min-height:0;display:grid;place-items:center}
+.clk.sm{width:min(130px,34vw);height:auto;display:block}
+.eqh{display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0;font-size:26px}.eqh b{color:var(--ok)}
 .mc.r3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .opt.right{background:var(--ok);color:#fff}
 .opt.wrong{background:var(--bad);color:#fff}
@@ -233,7 +243,7 @@ const TIMES=[5,8,10,15,20,30,0];
 const FAST=1.5,SLOW=8;
 function points(q,ok,ms){
  if(!ok)return 0;
- const extra=(q.mode==='kb'?1.5:0)+(['sdos','sll','rdos','rll'].includes(q.k)?2:0);
+ const extra=(q.mode==='kb'?1.5:0)+(q.o==='hor'?2:0)+(['sdos','sll','rdos','rll'].includes(q.k)?2:0);
  const t=ms/1000-extra;
  return 100+Math.round(100*Math.max(0,Math.min(1,(SLOW-t)/(SLOW-FAST))));
 }
@@ -266,7 +276,50 @@ const OPS={
   q:c=>{const[a,b]=c.gen(),r=a+b;return{t:`${a} + ${b}`,r,ex:[r+10,r-10,r+1,r-1,r+2,r-2]}}},
  res:{name:'Restar',sym:'−',kind:'cat',cats:RESC,
   q:c=>{const[a,b]=c.gen(),r=a-b;return{t:`${a} − ${b}`,r,ex:[r+10,r-10,r+1,r-1,a+b,r+2]}}}};
-const OPK=['mul','div','sum','res'];
+/* las horas: reloj de agujas (12 h) y reloj digital (24 h) */
+const HW=['doce','una','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce'];
+const MW={5:'cinco',10:'diez',15:'cuarto',20:'veinte',25:'veinticinco',30:'media'};
+const MINS=[0,5,10,15,20,25,30,35,40,45,50,55];
+const dig=(h,m)=>`${h}:${String(m).padStart(2,'0')}`;
+function horWords(H,m,per){
+ let h=H,mm=m,rel='y';if(m>30){h=H+1;mm=60-m;rel='menos'}
+ const h12=(h%12)||12,hn=h12===1?'la una':'las '+HW[h12];
+ let w=m===0?hn+' en punto':`${hn} ${rel} ${MW[mm]}`;
+ if(per){const x=h%24;w+=x>=21||x<6?' de la noche':x>=13?' de la tarde':' de la mañana'}
+ return w;
+}
+function clockSvg(h,m,cls='clk'){
+ const P=(a,L)=>[50+L*Math.sin(a*Math.PI/180),50-L*Math.cos(a*Math.PI/180)].map(v=>v.toFixed(1));
+ let t='';for(let i=0;i<60;i++){const[a,b]=P(i*6,i%5?43:40),[c,d]=P(i*6,46);t+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#555" stroke-width="${i%5?.8:2}"/>`}
+ let n='';for(let i=1;i<=12;i++){const[x,y]=P(i*30,33);n+=`<text x="${x}" y="${(+y+3.6).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#333">${i}</text>`}
+ const[hx,hy]=P(((h%12)+m/60)*30,22),[mx,my]=P(m*6,36);
+ return`<svg viewBox="0 0 100 100" class="${cls}" role="img" aria-label="Reloj"><circle cx="50" cy="50" r="48" fill="#fff" stroke="var(--pri)" stroke-width="4"/>${t}${n}<line x1="50" y1="50" x2="${hx}" y2="${hy}" stroke="#222" stroke-width="5.5" stroke-linecap="round"/><line x1="50" y1="50" x2="${mx}" y2="${my}" stroke="var(--acc)" stroke-width="3.2" stroke-linecap="round"/><circle cx="50" cy="50" r="3.5" fill="#222"/></svg>`;
+}
+const CLOCK_ICON='<svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
+function horKeys(sc){const k=[];for(const x of sc){if(x==='24'){for(let H=13;H<=23;H++)for(const m of[0,15,30,45])k.push(H+':'+m)}else for(let h=1;h<=12;h++)k.push(h+':'+x)}return k}
+function horQ(k,form){
+ const[H,m]=k.split(':').map(Number),is24=H>12;
+ const lab=key=>{const[a,b]=key.split(':').map(Number);return horWords(a,b,a>12)};
+ // fallos típicos: la hora de al lado (y/menos), minutos al revés, agujas cambiadas, 15 leído como 5
+ const wrap=x=>((x-1)%12+12)%12+1;
+ const c=is24?[(H-1)+':'+m,(H+1>23?13:H+1)+':'+m,H+':'+((m+30)%60),((H%10)+12>12&&(H%10)+12<=23?(H%10)+12:H-2)+':'+m]
+  :[wrap(H+1)+':'+m,wrap(H-1)+':'+m,H+':'+((60-m)%60),H+':'+((m+30)%60),wrap(H+1)+':'+((60-m)%60),(m?m/5:12)+':'+((H%12)*5)];
+ if(!form)form=Math.random()<.6?'A':'B';
+ const words=lab(k),art=/^la una/.test(words)?'Es ':'Son ';
+ const opts=(n,first)=>{
+  const vals=[k];if(first!=null&&first!==k&&!vals.includes(String(first)))vals.push(String(first));
+  for(const x of shuffle(c.filter(x=>{const[a,b]=x.split(':').map(Number);return a>=1&&a<=23&&MINS.includes(b)&&lab(x)!==words}))){if(vals.length>=n)break;if(!vals.some(v=>lab(v)===lab(x)))vals.push(x)}
+  return shuffle(vals).map(v=>{const[a,b]=v.split(':').map(Number);return form==='B'?{v,html:clockSvg(a,b,'clk sm'),l:lab(v)}:{v,html:lab(v),l:lab(v)}});
+ };
+ const base={r:k,opts,ex:[],word:true,form};
+ if(form==='A')return{...base,t:dig(H,m),rl:words,qh:clockSvg(H,m),say:'¿Qué hora es?',sayAns:art+words,fbh:clockSvg(H,m,'clk sm')+`<b>${words}</b>`};
+ if(form==='B')return{...base,t:words,rl:'el reloj de las '+dig(H,m),qh:`<div class="qw">${words}</div>`,say:`¿Qué reloj marca ${words}?`,sayAns:words,fbh:`<b>${words}</b>`+clockSvg(H,m,'clk sm'),clocks:true};
+ return{...base,t:dig(H,m),rl:words,qh:`<div class="dig">${dig(H,m)}</div>`,say:`¿Cómo se dice esta hora?`,sayAns:art+words,fbh:`<div class="dig sm">${dig(H,m)}</div><b>${words}</b>`};
+}
+OPS.hor={name:'Las horas',sym:'h',icon:CLOCK_ICON,kind:'fact',total:144,
+ keys:t=>horKeys(t&&t.length&&t.every(x=>MINS.includes(x))?t:MINS),
+ all:()=>horKeys(MINS),q:horQ};
+const OPK=['mul','div','sum','res','hor'];
 const maxLvOf=o=>OPS[o].kind==='fact'?10:OPS[o].cats.length;
 
 /* ---------- camino de lecciones ---------- */
@@ -281,7 +334,22 @@ const PATHS={
  sum:[L('Sumas hasta 10',['s10']),L('Sumas hasta 20',['s20']),L('Repaso: hasta 20',['s10','s20'],1),L('Decenas',['sdec']),L('Dos cifras sin llevar',['sdos']),
   L('Repaso: dos cifras',['sdec','sdos'],1),L('Dos cifras llevando',['sll']),L('Gran repaso',SUMC.map(c=>c.id),1)],
  res:[L('Restas hasta 10',['r10']),L('Restas hasta 20',['r20']),L('Repaso: hasta 20',['r10','r20'],1),L('Decenas',['rdec']),L('Dos cifras sin llevar',['rdos']),
-  L('Repaso: dos cifras',['rdec','rdos'],1),L('Dos cifras llevando',['rll']),L('Gran repaso',RESC.map(c=>c.id),1)]};
+  L('Repaso: dos cifras',['rdec','rdos'],1),L('Dos cifras llevando',['rll']),L('Gran repaso',RESC.map(c=>c.id),1)],
+ hor:[L('En punto',[0]),L('Y media',[30]),L('Repaso: en punto y media',[0,30],1),L('Y cuarto',[15]),L('Menos cuarto',[45]),L('Repaso: los cuartos',[0,15,30,45],1),
+  L('Y cinco, y diez, y veinte…',[5,10,20,25]),L('Menos cinco, menos diez…',[35,40,50,55]),L('Repaso: de 5 en 5',MINS,1),L('Gran repaso',MINS,1)],
+ mix:[L('Tablas 1, 2, 5 y 10 con sumas hasta 10',{mul:[1,2,5,10],sum:['s10']}),
+  L('Restas hasta 10, dividir entre 2 y 5, y las en punto',{res:['r10'],div:[2,5],hor:[0]}),
+  L('Sumas y restas hasta 20 con la media hora',{sum:['s20'],res:['r20'],hor:[0,30]}),
+  L('Tablas del 3 y 4, decenas y cuartos',{mul:[3,4],sum:['sdec'],res:['rdec'],hor:[15,45]}),
+  L('Repaso de mezcla',{mul:[1,2,3,4,5,10],div:[2,3,4,5],sum:['s20','sdec'],res:['r20','rdec'],hor:[0,15,30,45]},1),
+  L('Tablas del 6 al 9 y dos cifras',{mul:[6,7,8,9],sum:['sdos'],res:['rdos']}),
+  L('Dividir entre 6 al 9 y la hora de 5 en 5',{div:[6,7,8,9],hor:[5,10,20,25,35,40,50,55]}),
+  L('Llevando y todas las tablas',{sum:['sll'],res:['rll'],mul:ALL}),
+  L('Gran mezcla',{mul:ALL,div:ALL.slice(1),sum:SUMC.map(c=>c.id),res:RESC.map(c=>c.id),hor:MINS},1)]};
+const PK=[...OPK,'mix'];
+const pName=k=>k==='mix'?'Mezcla':OPS[k].name;
+const MIX_ICON='<svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l10-10h4M18 4l3 3-3 3M18 14l3 3-3 3" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const pIcon=k=>k==='mix'?MIX_ICON:(OPS[k].icon||OPS[k].sym);
 const crownsFor=h=>h>=9?3:h>=7?2:h>=5?1:0;
 const lesDone=(p,o)=>(p.les[o]||[]).filter(c=>c>=1).length;
 const lesOpen=(p,o,i)=>i===0||((p.les[o]||[])[i-1]||0)>=1;
@@ -312,8 +380,8 @@ function addDay(p,pts){
 }
 const M=(id,name,desc,sym,col,ok)=>({id,name,desc,sym,col,ok});
 const MEDALS=[
- M('first','Primera lección','Completa tu primera lección','1','#2fa866',p=>OPK.some(o=>lesDone(p,o)>0)),
- M('crown3','Tres coronas','Consigue 3 coronas en una lección','3','#f2b705',p=>OPK.some(o=>(p.les[o]||[]).some(c=>c>=3))),
+ M('first','Primera lección','Completa tu primera lección','1','#2fa866',p=>PK.some(o=>lesDone(p,o)>0)),
+ M('crown3','Tres coronas','Consigue 3 coronas en una lección','3','#f2b705',p=>PK.some(o=>(p.les[o]||[]).some(c=>c>=3))),
  M('perfect','Ronda perfecta','Acierta 10 de 10','10','#e5484d',p=>p.rounds.some(r=>r.n>=10&&r.hits===r.n)),
  M('flash','Rayo','Consigue 1.800 puntos en una ronda','R','#1f5bd8',p=>p.best>=1800),
  M('s3','Racha de 3 días','Practica 3 días seguidos','3d','#ff7a2f',p=>p.daily.best>=3),
@@ -326,6 +394,8 @@ const MEDALS=[
  M('pmul','Camino de multiplicar','Completa todas las lecciones de multiplicar','×','#21975f',p=>lesDone(p,'mul')===PATHS.mul.length),
  M('pdiv','Camino de dividir','Completa todas las lecciones de dividir','÷','#21975f',p=>lesDone(p,'div')===PATHS.div.length),
  M('psum','Camino de sumar','Completa todas las lecciones de sumar','+','#21975f',p=>lesDone(p,'sum')===PATHS.sum.length),
+ M('phor','Camino de las horas','Completa todas las lecciones de las horas','12','#21975f',p=>lesDone(p,'hor')===PATHS.hor.length),
+ M('pmix','Camino mezcla','Completa todas las lecciones de mezcla','?','#21975f',p=>lesDone(p,'mix')===PATHS.mix.length),
  M('pres','Camino de restar','Completa todas las lecciones de restar','−','#21975f',p=>lesDone(p,'res')===PATHS.res.length)];
 function checkMedals(p){const n=[];for(const m of MEDALS)if(!p.medals[m.id]&&m.ok(p)){p.medals[m.id]=Date.now();n.push(m)}return n}
 
@@ -342,9 +412,9 @@ function migrate(d){
   p.theme=THEME_MAP[p.theme]||p.theme;if(!THEMES[p.theme])p.theme='dragones';
   if(!Array.isArray(p.rounds))p.rounds=[];
   p.stars=p.stars||0;p.points=p.points||0;p.best=p.best||0;
-  p.les=p.les||{};for(const o of OPK)if(!Array.isArray(p.les[o]))p.les[o]=[];
+  p.les=p.les||{};for(const o of PK)if(!Array.isArray(p.les[o]))p.les[o]=[];
   p.daily=Object.assign({streak:0,best:0,last:null,shields:0,goalDays:0,xp:{}},p.daily||{});
-  p.medals=p.medals||{};if(!p.set.goal)p.set.goal=2000;if(!OPS[p.set.path])p.set.path='mul';if(!GUIDES[p.set.guide])p.set.guide='dorian';
+  p.medals=p.medals||{};if(!p.set.goal)p.set.goal=2000;if(!PATHS[p.set.path])p.set.path='mul';if(!GUIDES[p.set.guide])p.set.guide='dorian';
  }
  return d;
 }
@@ -352,11 +422,11 @@ function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.is
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('No se ha podido guardar el progreso')}}
 let DB;
 const curP=()=>DB.profiles.find(p=>p.id===DB.cur)||null;
-function newProfile(name,theme){const ops={};for(const o of OPK)ops[o]={f:{},maxLv:1};return{id:'p'+Date.now().toString(36)+rnd(1e4),name,theme,created:Date.now(),set:{time:10,mode:'auto',sound:true,voice:true,tables:ALL.slice(),ops:['mul'],goal:2000,path:'mul'},ops,rounds:[],stars:0,points:0,best:0,les:{mul:[],div:[],sum:[],res:[]},daily:{streak:0,best:0,last:null,shields:0,goalDays:0,xp:{}},medals:{}}}
+function newProfile(name,theme){const ops={};for(const o of OPK)ops[o]={f:{},maxLv:1};return{id:'p'+Date.now().toString(36)+rnd(1e4),name,theme,created:Date.now(),set:{time:10,mode:'auto',sound:true,voice:true,tables:ALL.slice(),ops:['mul'],goal:2000,path:'mul'},ops,rounds:[],stars:0,points:0,best:0,les:{mul:[],div:[],sum:[],res:[],hor:[],mix:[]},daily:{streak:0,best:0,last:null,shields:0,goalDays:0,xp:{}},medals:{}}}
 const masteredFacts=(p,o)=>OPS[o].all().filter(k=>(p.ops[o].f[k]||{}).st>=3).length;
 const lvThresh=o=>LV.map(t=>Math.round(t*OPS[o].total/121));
 const levelFor=(o,m)=>lvThresh(o).filter(t=>m>=t).length;
-const effMode=(p,o)=>p.set.mode==='auto'?(p.ops[o].maxLv>=KB_LEVEL?'kb':'mc'):p.set.mode;
+const effMode=(p,o)=>o==='hor'?'mc':p.set.mode==='auto'?(p.ops[o].maxLv>=KB_LEVEL?'kb':'mc'):p.set.mode;
 function record(st,k,ok,ms,cat){
  const x=st.f[k]||(st.f[k]={n:0,c:0,st:0,w:1,ms:0});
  x.n++;x.ms+=ms;
@@ -369,17 +439,19 @@ function wpick(items){let tot=items.reduce((s,x)=>s+x.w,0),r=Math.random()*tot;f
 function pickOne(p,o,used,plan){
  const O=OPS[o],st=p.ops[o];
  if(O.kind==='fact'){
-  const pool=O.keys(plan.tabs||tabsOf(p)).filter(k=>!used.has(o+k)).map(k=>({k,w:weightOf(st.f[k],1.3)}));
+  const sc=plan.scope&&plan.scope[o];
+  const pool=O.keys(sc||(o==='hor'?null:tabsOf(p))).filter(k=>!used.has(o+k)).map(k=>({k,w:weightOf(st.f[k],1.3)}));
   if(!pool.length)return null;
   const {k}=wpick(pool);used.add(o+k);return{o,k,...O.q(k)};
  }
- const cs=plan.cats?O.cats.filter(c=>plan.cats.includes(c.id)):O.cats.slice(0,st.maxLv);
+ const sc=plan.scope&&plan.scope[o];
+ const cs=sc?O.cats.filter(c=>sc.includes(c.id)):O.cats.slice(0,st.maxLv);
  const open=cs.map(c=>({c,w:weightOf(st.f[c.id],2)}));
  for(let i=0;i<30;i++){const {c}=wpick(open),q=O.q(c);if(!used.has(o+q.t)){used.add(o+q.t);return{o,k:c.id,...q}}}
  return null;
 }
 function planFor(p,pl){
- if(pl&&pl.les!=null){const l=PATHS[pl.o][pl.les];return{...pl,ops:[pl.o],tabs:OPS[pl.o].kind==='fact'?l.sc:null,cats:OPS[pl.o].kind==='cat'?l.sc:null,name:l.name}}
+ if(pl&&pl.les!=null){const l=PATHS[pl.o][pl.les],scope=pl.o==='mix'?l.sc:{[pl.o]:l.sc};return{...pl,ops:Object.keys(scope),scope,name:l.name}}
  return{free:true,ops:p.set.ops.slice(),tabs:null,cats:null};
 }
 function pickRound(p,plan){
@@ -387,6 +459,7 @@ function pickRound(p,plan){
  for(let i=0;out.length<ROUND&&i<ROUND*4;i++){const o=ops[rnd(ops.length)];const q=pickOne(p,o,used,plan);if(q)out.push({...q,mode:effMode(p,o)})}
  return out;
 }
+function optList(q,n,first){return q.opts?q.opts(n,first):choices(q.r,q.ex,n,first).map(v=>({v:String(v),html:v,l:String(v)}))}
 function choices(r,ex,n=4,first){
  const set=new Set([r]);
  if(first!=null&&first>=0&&first!==r)set.add(first);
@@ -599,13 +672,13 @@ function vPractice(){
  setTheme(p.theme);
  const T=THEMES[p.theme],ops=p.set.ops,single=ops.length===1;
  const lvCard=o=>{const L=lvInfo(p,o);return`<div class="lv"><div class="lvb"><div><small>Nivel</small>${L.lv}</div></div><div style="flex:1"><p style="font-weight:700">${OPS[o].name}: ${L.txt}</p><div class="bar" role="progressbar" aria-valuenow="${Math.round(L.prog)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${L.prog}%"></i></div>
-  ${single?`<p class="note">${effMode(p,o)==='kb'?'Respondes escribiendo con el teclado.':'Respondes eligiendo entre 4 opciones.'+(p.set.mode==='auto'?` En el nivel ${KB_LEVEL} pasarás a escribir con el teclado.`:'')}</p>`:''}</div></div>`};
+  ${single?`<p class="note">${effMode(p,o)==='kb'?'Respondes escribiendo con el teclado.':'Respondes eligiendo entre 4 opciones.'+(p.set.mode==='auto'&&o!=='hor'?` En el nivel ${KB_LEVEL} pasarás a escribir con el teclado.`:'')}</p>`:''}</div></div>`};
  const showTabs=ops.includes('mul')||ops.includes('div');
  app.innerHTML=`<div class="wrap">
  <div class="top"><button class="icon" id="back" aria-label="Volver al camino">←</button><h2>Práctica libre</h2></div>
  <p style="font-size:18px">Elige lo que quieras practicar, sin lecciones. También suma puntos para la meta del día.</p>
  <div class="card"><p style="font-weight:700">¿Qué quieres practicar?</p><p class="note" style="margin-bottom:8px">Toca una operación, o varias para mezclarlas en la misma ronda.</p>
- <div class="ops" id="ops">${OPK.map(o=>`<button class="opb" data-o="${o}" aria-pressed="${ops.includes(o)}"><b>${OPS[o].sym}</b>${OPS[o].name}</button>`).join('')}</div>${single?'':`<p style="font-weight:700;margin-top:10px">Mezcla: ${ops.map(o=>OPS[o].name.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' y $1')}</p>`}</div>
+ <div class="ops" id="ops">${OPK.map(o=>`<button class="opb" data-o="${o}" aria-pressed="${ops.includes(o)}"><b>${OPS[o].icon||OPS[o].sym}</b>${OPS[o].name}</button>`).join('')}</div>${single?'':`<p style="font-weight:700;margin-top:10px">Mezcla: ${ops.map(o=>OPS[o].name.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' y $1')}</p>`}</div>
  <div class="card" style="display:grid;gap:14px">${ops.map(lvCard).join('')}</div>
  ${showTabs?`<div class="card"><p style="font-weight:700;margin-bottom:8px">¿Con qué tablas${ops.includes('div')?' (en dividir, son los divisores)':''}?</p>
  <div class="chips" id="tabs"><button class="chip all" data-all aria-pressed="${p.set.tables.length===11}">Todas</button>${ALL.filter(n=>ops.includes('mul')||n>0).map(n=>`<button class="chip" data-n="${n}" aria-pressed="${p.set.tables.length<11&&p.set.tables.includes(n)}">${n}</button>`).join('')}</div></div>`:''}
@@ -639,7 +712,7 @@ function vMenu(){
  app.innerHTML=`<div class="wrap">
  <div class="top"><button class="icon" id="back" aria-label="Cambiar de perfil">←</button><b style="font-size:22px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</b>
  <span class="stat" title="Racha de días">${FLAME}<b>${st}</b></span><span class="stat" title="Meta de hoy">${ring(xp,goal)}<small>${fmtN(xp)}<br>/ ${fmtN(goal)}</small></span></div>
- <div class="ops pathops" id="pops">${OPK.map(k=>`<button class="opb" data-o="${k}" aria-pressed="${k===o}"><b>${OPS[k].sym}</b>${OPS[k].name}<small>${lesDone(p,k)}/${PATHS[k].length}</small></button>`).join('')}</div>
+ <div class="ops pathops" id="pops">${PK.map(k=>`<button class="opb" data-o="${k}" aria-pressed="${k===o}"><b>${pIcon(k)}</b>${pName(k)}<small>${lesDone(p,k)}/${PATHS[k].length}</small></button>`).join('')}</div>
  <div class="hello card"><div>${dorian('bob')}</div><div><p class="note" style="font-weight:700">${gOf(p).name} dice:</p><p style="font-weight:800;font-size:20px">${cur<0?'¡Has completado todo el camino!':xp>=goal?'¡Meta de hoy cumplida! Sigue si quieres.':st?`¡Llevas ${st} ${st===1?'día':'días'} seguidos! Juega hoy para no perder la racha.`:`¡Hola, ${esc(p.name)}! Vamos a hacer magia con los números.`}</p>
  <p class="note">${cur<0?'Repite lecciones para conseguir 3 coronas en todas.':`Siguiente: ${P[cur].name}`}</p></div></div>
  <div class="path" id="path">${P.map((l,i)=>{const c=p.les[o][i]||0,open=lesOpen(p,o,i),isCur=i===cur;
@@ -657,7 +730,7 @@ function vMenu(){
 }
 function lessonCard(p,o,i){
  const l=PATHS[o][i],c=p.les[o][i]||0;
- layer.innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div class="card" style="text-align:center">${dorian()}<p class="note">${OPS[o].name} · lección ${i+1} de ${PATHS[o].length}</p><h2 style="margin:6px 0">${esc(l.name)}</h2>${crowns(c,'cr big')}
+ layer.innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div class="card" style="text-align:center">${dorian()}<p class="note">${pName(o)} · lección ${i+1} de ${PATHS[o].length}</p><h2 style="margin:6px 0">${esc(l.name)}</h2>${crowns(c,'cr big')}
  <p>${c?'Mejor resultado: '+c+(c===1?' corona':' coronas')+'.':'10 preguntas. Con 5 aciertos la pasas; con 9 consigues 3 coronas.'}</p>
  <div class="row" style="margin-top:14px;justify-content:center"><button class="btn alt sm" id="lx">Cerrar</button><button class="btn big" id="lgo">${c?'Repetir':'¡Empezar!'}</button></div></div></div>`;
  $('#lx').onclick=()=>layer.innerHTML='';
@@ -692,7 +765,7 @@ function vGame(pl){
  <div class="gmain"><div class="qcard" id="qcard">${p.set.voice&&TTS?'<button class="say" id="say" aria-label="Repetir en voz alta">'+SPK+'</button>':''}${art(p.theme)}<div class="q" id="q" aria-live="polite"></div><div class="disp" id="disp"></div></div><div id="ans"></div></div>
  <div class="fb" id="fb" hidden></div></section>`;
  $('#quit').onclick=quitGame;
- const sb=$('#say');if(sb)sb.onclick=()=>{if(G&&!G.lock)speak(G.qs[G.i].t)};
+ const sb=$('#say');if(sb)sb.onclick=()=>{if(G&&!G.lock)speak(G.qs[G.i].say||G.qs[G.i].t)};
  askQ();
 }
 async function quitGame(){
@@ -703,13 +776,14 @@ async function quitGame(){
 function askQ(){
  const q=G.qs[G.i];G.lock=false;G.typed='';
  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('now',i===G.i));
- $('#q').textContent=q.t;
+ const qe=$('#q');qe.classList.toggle('qx',!!q.qh);if(q.qh)qe.innerHTML=q.qh;else qe.textContent=q.t;
  $('#qcard .burst')?.remove();
  const ans=$('#ans');$('#disp').hidden=q.mode==='mc';
  if(q.mode==='mc'){
   ans.className='mc';
-  ans.innerHTML=choices(q.r,q.ex).map(v=>`<button class="opt" data-v="${v}">${v}</button>`).join('');
-  ans.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.v,b));
+  ans.className='mc'+(q.word?(q.clocks?' oc':' ow'):'');
+  ans.innerHTML=optList(q,4).map(o=>`<button class="opt" data-v="${esc(o.v)}" data-l="${esc(o.l)}" aria-label="${esc(o.l)}">${o.html}</button>`).join('');
+  ans.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(q.word?b.dataset.v:+b.dataset.v,b));
  }else{
   ans.className='kp';
   ans.innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')+'<button class="del" data-k="del" aria-label="Borrar">⌫</button><button data-k="0">0</button><button class="ok" data-k="ok" aria-label="Comprobar">✓</button>';
@@ -718,7 +792,7 @@ function askQ(){
  }
  G.t0=performance.now();
  // el tiempo (y la rapidez para los puntos) empieza a contar cuando termina de leer
- if(G.p.set.voice&&TTS){const g=G,idx=G.i;speak(q.t+'?',()=>{if(G===g&&G.i===idx&&!G.lock){G.t0=performance.now();startTimer()}})}
+ if(G.p.set.voice&&TTS){const g=G,idx=G.i;speak(q.say||q.t+'?',()=>{if(G===g&&G.i===idx&&!G.lock){G.t0=performance.now();startTimer()}})}
  else startTimer();
 }
 function showTyped(){const d=$('#disp');if(d)d.textContent=G.typed||'?'}
@@ -745,16 +819,16 @@ function startTimer(){
 }
 function answer(v,btn){
  if(!G||G.lock)return;G.lock=true;stopTimer();hush();
- const q=G.qs[G.i],r=q.r,ok=v===r,ms=Math.min(G.lim||6e4,Math.round(performance.now()-G.t0));
+ const q=G.qs[G.i],r=q.r,ok=v!==null&&String(v)===String(r),ms=Math.min(G.lim||6e4,Math.round(performance.now()-G.t0));
  record(G.p.ops[q.o],q.k,ok,ms,OPS[q.o].kind==='cat');
  const pts=points(q,ok,ms);G.pts=(G.pts||0)+pts;
- G.res.push({o:q.o,k:q.k,t:q.t,r,v,ok,ms,m:q.mode,pts});
+ G.res.push({o:q.o,k:q.k,t:q.t,r:q.rl!=null?q.rl:r,v:btn&&btn.dataset.l?btn.dataset.l:v,ok,ms,m:q.mode,pts});
  const dot=document.querySelectorAll('.dot')[G.i];dot.classList.remove('now');
- if(q.mode==='mc')$('#ans').querySelectorAll('.opt').forEach(b=>{if(+b.dataset.v===r)b.classList.add('right');else if(b===btn)b.classList.add('wrong')});
+ if(q.mode==='mc')$('#ans').querySelectorAll('.opt').forEach(b=>{if(b.dataset.v===String(r))b.classList.add('right');else if(b===btn)b.classList.add('wrong')});
  if(ok){
   dot.classList.add('ok');dot.innerHTML=STAR;snd('ok');
   const qc=$('#qcard'),bu=document.createElement('div');bu.className='burst';bu.innerHTML=STAR;qc.appendChild(bu);
-  $('#q').textContent=`${q.t} = ${r}`;
+  if(!q.qh)$('#q').textContent=`${q.t} = ${r}`;
   const T=THEMES[G.p.theme];toast(`${T.cheer[rnd(T.cheer.length)]} +${pts} puntos`);
   $('#score').textContent=fmtN(G.pts);
   praise();
@@ -762,9 +836,9 @@ function answer(v,btn){
  }else{
   dot.classList.add('no');snd('bad');
   const fb=$('#fb');
-  fb.innerHTML=`<div class="fbc" role="alertdialog" aria-live="assertive"><p class="t">${v===null?'¡Se acabó el tiempo!':'¡Casi!'}</p>${dorian()}<p class="eq">${q.t} = <b>${r}</b></p><p class="you">${v===null?'No pasa nada, la próxima vez saldrá.':'Tú pusiste '+v+'. ¡Recuérdalo para la próxima!'}</p><button class="btn big" id="nx" disabled>Seguir</button></div>`;
+  fb.innerHTML=`<div class="fbc" role="alertdialog" aria-live="assertive"><p class="t">${v===null?'¡Se acabó el tiempo!':'¡Casi!'}</p>${dorian()}${q.fbh?`<div class="eqh">${q.fbh}</div>`:`<p class="eq">${q.t} = <b>${r}</b></p>`}<p class="you">${v===null?'No pasa nada, la próxima vez saldrá.':'Tú pusiste '+esc(btn&&btn.dataset.l||v)+'. ¡Recuérdalo para la próxima!'}</p><button class="btn big" id="nx" disabled>Seguir</button></div>`;
   fb.querySelector('.mascot').style.cssText='width:90px;height:90px;margin:0 auto';
-  fb.hidden=false;speak(`${q.t} = ${r}`);
+  fb.hidden=false;speak(q.sayAns||`${q.t} = ${r}`);
   setTimeout(()=>{const b=$('#nx');if(b){b.disabled=false;b.focus();b.onclick=()=>{fb.hidden=true;next()}}},900);
  }
  save();
@@ -790,7 +864,7 @@ function next(){
 /* ---------- pantalla: repaso de fallos (no cuenta para nada) ---------- */
 function vReview(g){
  const p=curP();if(!p||!g)return go('menu');
- const list=g.res.map((x,i)=>({...g.qs[i],v:x.v,ok:x.ok})).filter(x=>!x.ok);
+ const list=g.res.map((x,i)=>({...g.qs[i],v:g.qs[i].word?null:x.v,ok:x.ok})).filter(x=>!x.ok);
  let i=0;g.rev={n:list.length,ok:0};
  app.innerHTML=`<section class="game">
  <div class="gtop"><button class="btn alt sm" id="skip">Saltar repaso</button><div class="sp" style="text-align:center;font-weight:800;font-size:20px">Repaso con ${gOf(p).name} <span id="rc"></span></div></div>
@@ -799,14 +873,15 @@ function vReview(g){
  $('#skip').onclick=()=>go('results',g);
  const show=()=>{
   if(screen!=='review')return;
-  const q=list[i];$('#rc').textContent=`${i+1} de ${list.length}`;$('#q').textContent=q.t;$('#rmsg').textContent='';speak(q.t+'?');
+  const q=list[i];$('#rc').textContent=`${i+1} de ${list.length}`;const qe=$('#q');qe.classList.toggle('qx',!!q.qh);if(q.qh)qe.innerHTML=q.qh;else qe.textContent=q.t;$('#rmsg').textContent='';speak(q.say||q.t+'?');
   const ans=$('#ans');let done=false;
-  ans.innerHTML=choices(q.r,q.ex,3,q.v).map(v=>`<button class="opt" data-v="${v}">${v}</button>`).join('');
+  ans.className='mc r3'+(q.word?(q.clocks?' oc':' ow'):'');
+  ans.innerHTML=optList(q,3,q.v).map(o=>`<button class="opt" data-v="${esc(o.v)}" aria-label="${esc(o.l)}">${o.html}</button>`).join('');
   ans.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
-   if(done)return;done=true;const ok=+b.dataset.v===q.r;
-   ans.querySelectorAll('.opt').forEach(x=>{if(+x.dataset.v===q.r)x.classList.add('right');else if(x===b)x.classList.add('wrong')});
-   $('#q').textContent=`${q.t} = ${q.r}`;
-   hush();if(ok){g.rev.ok++;snd('ok');praise();$('#rmsg').textContent='¡Ahora sí!'}else{snd('bad');speak(`${q.t} = ${q.r}`);$('#rmsg').textContent=`Era ${q.r}. ¡La próxima vez saldrá!`}
+   if(done)return;done=true;const ok=b.dataset.v===String(q.r);
+   ans.querySelectorAll('.opt').forEach(x=>{if(x.dataset.v===String(q.r))x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+   if(!q.qh)$('#q').textContent=`${q.t} = ${q.r}`;
+   hush();if(ok){g.rev.ok++;snd('ok');praise();$('#rmsg').textContent='¡Ahora sí!'}else{snd('bad');speak(q.sayAns||`${q.t} = ${q.r}`);$('#rmsg').textContent=`Era ${q.rl!=null?q.rl:q.r}. ¡La próxima vez saldrá!`}
    setTimeout(()=>{if(screen!=='review')return;i++;if(i<list.length)show();else go('results',g)},ok?1000:2200);
   });
  };
@@ -846,6 +921,11 @@ function vResults(g){
 
 /* ---------- pantalla: zona de adultos ---------- */
 let adultOk=false,adultSel=null,adultOp='mul';
+function horMap(p){
+ const f=p.ops.hor.f,G=[['En punto',[0]],['Y media',[30]],['Y cuarto',[15]],['Menos cuarto',[45]],['Y 5, 10, 20, 25',[5,10,20,25]],['Menos 5, 10, 20, 25',[35,40,50,55]]];
+ const row=(name,keys)=>{const X=keys.map(k=>f[k]).filter(Boolean),n=X.reduce((s,x)=>s+x.n,0),c=X.reduce((s,x)=>s+x.c,0),m=keys.filter(k=>(f[k]||{}).st>=3).length;return`<tr><td>${name}</td><td class="n">${pct(c,n)}${n?` (${c}/${n})`:''}</td><td class="n">${m}/${keys.length}</td></tr>`};
+ return`<p class="note">Aciertos por tipo de hora. «Dominadas» = 3 aciertos seguidos.</p><table class="tbl" style="margin-top:8px"><tr><th>Tipo</th><th class="n">Aciertos</th><th class="n">Dominadas</th></tr>${G.map(([nm,ms])=>row('Reloj: '+nm,horKeys(ms))).join('')}</table>`;
+}
 function factMap(p,o){
  const f=p.ops[o].f,cls=x=>!x?'':x.st>=3?'g':x.c/x.n>=.8?'y':x.c/x.n>=.5?'o':'r';
  const rows=o==='mul'?ALL:ALL.slice(1),key=(a,b)=>o==='mul'?a+'x'+b:a*b+':'+a;
@@ -898,9 +978,10 @@ function vAdult(){
   <div class="tile"><b>${streakNow(p)}</b><span>días de racha (mejor: ${p.daily.best})</span></div>
   <div class="tile"><b>${fmtN(xpToday(p))}<small style="font-size:16px"> / ${fmtN(p.set.goal)}</small></b><span>puntos hoy / meta diaria</span></div>
   <div class="tile"><b>${p.daily.goalDays}</b><span>días con la meta cumplida</span></div>
+  <div class="tile"><b>${lesDone(p,'mix')}<small style="font-size:16px"> / ${PATHS.mix.length}</small></b><span>lecciones del camino mezcla</span></div>
   <div class="tile"><b>${Object.keys(p.medals).length}<small style="font-size:16px"> / ${MEDALS.length}</small></b><span>medallas</span></div></div></div>
   <div class="card"><h3 style="margin-bottom:8px">Camino de ${O.name.toLowerCase()}: ${lesDone(p,o)} de ${PATHS[o].length} lecciones</h3><div class="lesl">${PATHS[o].map((l,i)=>{const c=p.les[o][i]||0;return`<span class="${c?'':lesOpen(p,o,i)?'nx':'lk'}">${esc(l.name)} ${c?crowns(c):lesOpen(p,o,i)?'<small>siguiente</small>':'<small>bloqueada</small>'}</span>`}).join('')}</div></div>
-  <div class="card"><h3>${O.kind==='fact'?'Mapa':o==='sum'?'Tipos de sumas':'Tipos de restas'}</h3>${O.kind==='fact'?factMap(p,o):catTable(p,o)}</div>
+  <div class="card"><h3>${o==='hor'?'Las horas por tipo':O.kind==='fact'?'Mapa':o==='sum'?'Tipos de sumas':'Tipos de restas'}</h3>${o==='hor'?horMap(p):O.kind==='fact'?factMap(p,o):catTable(p,o)}</div>
   <div class="grid2"><div class="card"><h3 style="margin-bottom:8px">${O.kind==='fact'?'Le cuestan más':'Últimos fallos'}</h3>${hard}</div>
   <div class="card"><h3 style="margin-bottom:8px">Últimas ${R.length} rondas (todas las operaciones)</h3>${R.length?`<div class="hist">${R.map(r=>`<div style="height:${100*r.hits/r.n}%" title="${fmtDate(r.d)}: ${r.hits}/${r.n}"></div>`).join('')}</div><p class="note">Altura = aciertos sobre 10.${last?' Última: '+last.hits+'/'+last.n+', '+fmtDate(last.d)+'.':''}</p>`:'<p class="note">Sin rondas todavía.</p>'}</div></div>
   <div class="card"><h3 style="margin-bottom:8px">Historial (${p.rounds.length} rondas)</h3>${p.rounds.length?`<div class="scroll"><table class="tbl"><tr><th>Fecha</th><th>Qué</th><th class="n">Aciertos</th><th class="n">Puntos</th><th>Modo</th><th>Fallos</th></tr>${p.rounds.slice(-30).reverse().map(r=>`<tr><td style="white-space:nowrap">${fmtDate(r.d)}</td><td>${r.les?esc(PATHS[r.les.split(':')[0]][+r.les.split(':')[1]].name):opName(r)}</td><td class="n">${r.hits}/${r.n}</td><td class="n">${r.pts!=null?fmtN(r.pts):'–'}</td><td>${r.mode==='kb'?'teclado':r.mode==='mix'?'mixto':'opciones'} · ${r.lim?r.lim+' s':'sin límite'}</td><td>${r.items.filter(i=>!i.ok).map(i=>itemText(i).replace(/ /g,'')).join(', ')||'—'}</td></tr>`).join('')}</table></div>`:'<p class="note">Sin rondas todavía.</p>'}</div>

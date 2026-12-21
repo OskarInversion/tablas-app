@@ -13,6 +13,8 @@ App web instalable (PWA) para que niños de 8 a 12 años practiquen tablas de mu
 - Cada perfil elige su **guía**: Dorian (mago), Brasa (dragona), Croqui (rana dragón), Lola (lagartija) o Bote (balón).
 - **Camino de lecciones** para cada operación: se desbloquean en orden. Con 5 aciertos de 10 se pasa la lección; 7 dan 2 coronas y 9 dan 3.
 - **Racha de días** y **meta diaria** de puntos (fácil, normal o difícil; se cambia en la Zona de adultos). Cada 7 días seguidos se gana un escudo que salva un día sin jugar (máximo 2).
+- **Las horas**: camino para aprender a leer el reloj de agujas (en punto, y media, cuartos, de 5 en 5), con preguntas de «¿qué hora es?» y «¿qué reloj marca…?».
+- **Camino mezcla**: lecciones que combinan multiplicar, dividir, sumar, restar y las horas.
 - **Medallas** por lecciones, rachas, puntos y caminos completados.
 - **Práctica libre** para elegir operaciones y tablas sin lecciones.
 - Sin vidas: fallar nunca bloquea; los fallos se repasan al final.
@@ -28,4 +30,4 @@ La app lee cada operación en voz alta (y dice «¡Muy bien!» al acertar o la r
 - En Zona de adultos > Copia de seguridad puedes descargar una copia y restaurarla.
 
 ## Actualizar
-Cuando cambies archivos, sube en `sw.js` el valor de `VERSION` (por ejemplo `tablas-v8`). GitHub Pages publica los cambios de la rama `main` en uno o dos minutos y la app se actualiza la siguiente vez que se abra con internet.
+Cuando cambies archivos, sube en `sw.js` el valor de `VERSION` (por ejemplo `tablas-v10`). GitHub Pages publica los cambios de la rama `main` en uno o dos minutos y la app se actualiza la siguiente vez que se abra con internet.
