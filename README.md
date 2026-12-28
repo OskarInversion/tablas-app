@@ -12,7 +12,7 @@ App web instalable (PWA) para que niños de 8 a 12 años practiquen tablas de mu
 ## Cómo funciona
 - Cada perfil elige su **guía**: Dorian (mago), Brasa (dragona), Croqui (rana dragón), Lola (lagartija) o Bote (balón).
 - **Camino de lecciones** para cada operación: se desbloquean en orden. Con 5 aciertos de 10 se pasa la lección; 7 dan 2 coronas y 9 dan 3.
-- **Racha de días** y **meta diaria** de puntos (fácil, normal o difícil; se cambia en la Zona de adultos). Cada 7 días seguidos se gana un escudo que salva un día sin jugar (máximo 2).
+- **Racha de días** y **meta diaria** de puntos (fácil, normal o difícil; se cambia en la Zona de adultos). La racha cuenta los días practicados en total, aunque no sean seguidos: saltarse un día no la pone a cero.
 - **Las horas**: camino para aprender a leer el reloj de agujas (en punto, y media, cuartos, de 5 en 5), con preguntas de «¿qué hora es?» y «¿qué reloj marca…?».
 - **Medidas** de masa y capacidad (sistema métrico de primaria): qué unidad usar, medio y cuarto, kg↔g, l↔ml, dl, cl, hg, dag, toneladas y problemas.
 - **Camino mezcla**: lecciones que combinan multiplicar, dividir, sumar, restar y las horas.
