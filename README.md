@@ -15,6 +15,7 @@ App web instalable (PWA) para que niños de 8 a 12 años practiquen tablas de mu
 - **Racha de días** y **meta diaria** de puntos (fácil, normal o difícil; se cambia en la Zona de adultos). La racha cuenta los días practicados en total, aunque no sean seguidos: saltarse un día no la pone a cero.
 - **Las horas**: camino para aprender a leer el reloj de agujas (en punto, y media, cuartos, de 5 en 5), con preguntas de «¿qué hora es?» y «¿qué reloj marca…?».
 - **Medidas** de masa y capacidad (sistema métrico de primaria): qué unidad usar, medio y cuarto, kg↔g, l↔ml, dl, cl, hg, dag, toneladas y problemas.
+- **Retos** (basados en fichas de 4.º de primaria): horas de la mañana, tarde o noche en formato de 24 h, «¿cuánto tiempo pasa?», «¿qué medida es razonable?», problemas de masa y capacidad de dos pasos, «¿quién es el intruso?» (con pista), caminos con flechas en una cuadrícula y huellas de cuerpos geométricos. Las preguntas de retos dan más tiempo.
 - **Camino mezcla**: lecciones que combinan multiplicar, dividir, sumar, restar y las horas.
 - **Medallas** por lecciones, rachas, puntos y caminos completados.
 - **Práctica libre** para elegir operaciones y tablas sin lecciones.

@@ -152,11 +152,12 @@ input:focus{border-color:var(--acc);outline:0}
 .mc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .opt{border:0;border-radius:24px;background:var(--card);font-size:clamp(40px,10vw,64px);font-weight:800;min-height:clamp(88px,18vw,130px);box-shadow:0 7px 0 rgba(0,0,0,.14);transition:transform .08s}
 .opt:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.14)}
-.q.qx{white-space:normal;line-height:1.1;display:flex;justify-content:center}
+.q.qx{white-space:normal;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .q .clk{width:min(250px,62vw);height:auto}
 .qw{font-size:clamp(30px,7.5vw,48px);font-weight:800;text-wrap:balance}
 .qw.prob{font-size:clamp(22px,5.5vw,30px);line-height:1.25}.qq{color:var(--acc)}
 .eqh .prob{font-size:18px;font-weight:600}
+.qgrid{width:min(250px,66vw);display:block;margin:0 auto 6px}.shp{width:34px;height:34px;vertical-align:middle;flex:none}.shp.big{width:80px;height:80px;display:block;margin:0 auto 4px}.arw{white-space:nowrap;letter-spacing:.5px}
 .dig{font-family:ui-monospace,Menlo,monospace;font-size:clamp(56px,15vw,100px);font-weight:800;background:#1d2a30;color:#7dffb0;border-radius:18px;padding:4px 22px;letter-spacing:.04em}
 .dig.sm{font-size:40px;display:inline-block;padding:2px 14px}
 .mc.ow .opt{font-size:clamp(19px,4.8vw,26px);line-height:1.15;padding:10px;min-height:84px}
@@ -245,7 +246,7 @@ const TIMES=[5,8,10,15,20,30,0];
 const FAST=1.5,SLOW=8;
 function points(q,ok,ms){
  if(!ok)return 0;
- const extra=(q.mode==='kb'?1.5:0)+(q.o==='hor'||q.o==='med'?2:0)+(q.k==='m5'?4:0)+(['sdos','sll','rdos','rll'].includes(q.k)?2:0);
+ const extra=(q.mode==='kb'?1.5:0)+(q.o==='hor'||q.o==='med'?2:0)+(q.k==='m5'?4:0)+(q.xt||0)+(['sdos','sll','rdos','rll'].includes(q.k)?2:0);
  const t=ms/1000-extra;
  return 100+Math.round(100*Math.max(0,Math.min(1,(SLOW-t)/(SLOW-FAST))));
 }
@@ -356,7 +357,157 @@ const MEDC=[
   else{const n=ri(1,5);txt=`¿Cuántos paquetes de medio kilo hacen falta para tener ${n} kg?`;r=2*n;ex=[n,4*n,r+1,r-1,n*500]}
   return{t:txt,r,ex,qh:`<div class="qw prob">${txt}</div>`,say:txt,sayAns:`La respuesta es ${r}`,fbh:`<span class="prob">${txt}</span><b>${r}</b>`}}}];
 OPS.med={name:'Medidas',sym:'kg',icon:'<svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M7 8h10l3 12H4z" fill="currentColor"/><circle cx="12" cy="6" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><text x="12" y="17.5" text-anchor="middle" font-size="6" font-weight="800" fill="#fff" font-family="system-ui">kg</text></svg>',kind:'cat',cats:MEDC,q:c=>c.gen()};
-const OPK=['mul','div','sum','res','hor','med'];
+/* retos: horas del día, tiempo que pasa, medidas razonables, problemas, intruso, caminos y huellas */
+const hm=(H,m)=>{const t=((H*60+m)%1440+1440)%1440;return`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`};
+const tm=t=>hm(Math.floor(t/60),t%60);
+const dur=t=>{const h=Math.floor(t/60),m=t%60;return h?`${h} h${m?` ${m} min`:''}`:`${m} min`};
+const durW=t=>{const h=Math.floor(t/60),m=t%60;return(h?(h===1?'una hora':`${h} horas`):'')+(h&&m?' y ':'')+(m?`${m} minutos`:'')};
+const perOf=H=>H>=21?'noche':H>=13?'tarde':'mañana';
+const NWD=['cero','uno','dos','tres','cuatro','cinco','seis'];
+// opciones de texto: la buena y distractores distintos
+function wOpts(r,ds,deco){return(n,first)=>{const v=[r];if(first!=null&&first!==r)v.push(String(first));
+ for(const x of shuffle(ds.filter(x=>x!=null&&x!==r))){if(v.length>=n)break;if(!v.includes(x))v.push(x)}
+ return shuffle(v).map(x=>({v:x,html:deco?deco(x):esc(x),l:x}))}}
+function wq(o){return{word:true,ex:[],rl:o.r,...o,opts:wOpts(o.r,o.ds,o.deco),fbh:o.fbh||`<span class="prob">${o.txt||''}</span><b>${esc(o.rl||o.r)}</b>`}}
+function nq(txt,r,ex,why,xt){return{t:txt,r,ex,xt,qh:`<div class="qw prob">${txt}</div>`,say:txt,sayAns:`La respuesta es ${r}. ${why}`,fbh:`<span class="prob">${txt}</span><b>${r}</b><span class="prob">${why}</span>`}}
+/* t0: mañana, tarde o noche (24 h) */
+function genT0(){
+ const H=pick([7,8,9,10,11,13,14,15,16,17,18,19,20,21,22,23]),m=pick(MINS),per=perOf(H);
+ const w=horWords(H,m,false),ph=w+' de la '+per,Ph=ph[0].toUpperCase()+ph.slice(1),d=hm(H,m);
+ const dd=[hm(H>12?H-12:H+12,m),hm(H+1,m),hm(H-1,m),hm(H,(60-m)%60),hm(H,(m+30)%60)];
+ const f=rnd(3);
+ if(f===0)return wq({t:d+' ('+per+')',r:d,ds:dd,xt:3,qh:`${clockSvg(H,m)}<div class="qw">Es <b>de la ${per}</b>. ¿Qué hora marca un reloj digital?</div>`,
+  say:`Es de la ${per}. ¿Qué hora marca un reloj digital?`,sayAns:`Son las ${d}`,fbh:`${clockSvg(H,m,'clk sm')}<b>${ph} = ${d}</b>`});
+ if(f===1)return wq({t:ph,r:d,ds:dd,xt:3,qh:`<div class="qw">${Ph}</div><div class="qw prob">¿Cómo se ve en un reloj digital?</div>`,
+  say:`${Ph}. ¿Cómo se ve en un reloj digital?`,sayAns:`Son las ${d}`,fbh:`<b>${ph} = ${d}</b>`});
+ const other=['mañana','tarde','noche'].filter(x=>x!==per);
+ const ds=[w+' de la '+other[0],w+' de la '+other[1],horWords(H+1,m,false)+' de la '+per,horWords(H,(60-m)%60,false)+' de la '+per].filter(x=>x!==ph);
+ return wq({t:d,r:ph,ds,xt:3,qh:`<div class="dig">${d}</div><div class="qw prob">¿Cómo se dice esta hora?</div>`,say:'¿Cómo se dice esta hora?',sayAns:`Son ${ph}`,fbh:`<div class="dig sm">${d}</div><b>${ph}</b>`});
+}
+/* t1: ¿cuánto tiempo pasa? */
+const DURS=[15,20,25,30,40,45,50,70,75,80,90,95,100,105,110,120,135,150];
+function genT1(){
+ const S=ri(8*12,18*12)*5,D=pick(DURS),E=S+D,c=rnd(5);
+ const nc=(a,b)=>{const m=a%60+b%60;return m>=60?tm(Math.floor(a/60)*60+Math.floor(b/60)*60+m-60):tm(a+b+60)}; // error típico: olvidar la hora que se lleva
+ if(c===0){const who=pick(['La película','El partido de baloncesto','El concierto','La clase de natación','La función de teatro']);
+  const txt=`${who} empieza a las ${tm(S)} y dura ${dur(D)}. ¿A qué hora termina?`;
+  return wq({t:txt,txt,r:tm(E),ds:[nc(S,D),tm(E+10),tm(E-10),tm(E+60),tm(E-60)],xt:8,qh:`<div class="qw prob">${txt}</div>`,say:txt,sayAns:`Termina a las ${tm(E)}`})}
+ if(c===1){const txt=`El tren sale a las ${tm(S)} y llega a las ${tm(E)}. ¿Cuánto dura el viaje?`;
+  return wq({t:txt,txt,r:dur(D),ds:[dur(D+10),dur(D-10>0?D-10:D+20),dur(D+60),D>60?dur(D-60):dur(D+40),dur(D+40)],xt:8,qh:`<div class="qw prob">${txt}</div>`,say:txt,sayAns:`El viaje dura ${durW(D)}`})}
+ if(c===2){const who=pick(['Marta','Hugo','Lucía','Pablo','Noa']);
+  const txt=`${who} vuelve a casa a las ${tm(E)} después de una excursión de ${dur(D)}. ¿A qué hora salió?`;
+  return wq({t:txt,txt,r:tm(S),ds:[tm(S+10),tm(S-10),tm(S+60),tm(S-60),tm(E+D)],xt:8,qh:`<div class="qw prob">${txt}</div>`,say:txt,sayAns:`Salió a las ${tm(S)}`})}
+ if(c===3){const X=pick([10,15,20,25]),F=E+X;
+  const txt=`La cabalgata empieza a las ${tm(S)} y dura ${dur(D)}. Después tardan ${X} minutos en llegar al escenario. ¿A qué hora llegan?`;
+  return wq({t:txt,txt,r:tm(F),ds:[tm(E),nc(S,D+X),tm(F+10),tm(F-10),tm(F+60)],xt:10,qh:`<div class="qw prob">${txt}</div>`,say:txt,sayAns:`Llegan a las ${tm(F)}`})}
+ const T=pick([75,80,90,100,105,120,135,150,165,180]);
+ const txt=`¿Cuántos minutos son ${dur(T)}?`;
+ return wq({t:txt,txt,r:`${T} min`,ds:[`${T+40} min`,`${T-10} min`,`${T+10} min`,`${Math.floor(T/60)*100+T%60} min`,`${T-60} min`],xt:5,qh:`<div class="qw prob">${txt}</div>`,say:`¿Cuántos minutos son ${durW(T)}?`,sayAns:`Son ${T} minutos`});
+}
+/* t2: ¿qué medida es razonable? */
+const RAZ=[['una botella grande de agua','2 l',['2 ml','2 cl']],['una manzana','150 g',['150 kg','150 t']],['un vaso de zumo','20 cl',['20 l','200 l']],['un elefante','5 t',['5 kg','5 g']],
+ ['un cubo de fregar','10 l',['10 cl','10 ml']],['un bote de garbanzos','1 kg',['1 g','1 t']],['una lata de refresco','33 cl',['33 l','33 ml']],['un perro mediano','18 kg',['18 g','18 t']],
+ ['una piscina hinchable','400 l',['400 ml','400 cl']],['una bolsa de patatas','5 kg',['5 g','5 t']],['una botella de aceite','75 cl',['75 l','75 ml']],['una sandía','4 kg',['4 g','4 t']],
+ ['un bidón de agua','20 l',['20 cl','20 ml']],['una calabaza','3 kg',['3 g','3 t']],['un tractor','6 t',['6 kg','6 g']],['una regadera','8 l',['8 ml','8 cl']],
+ ['una maleta de viaje','14 kg',['14 g','14 t']],['una botella pequeña de agua','50 cl',['50 l','50 ml']],['una ballena azul','120 t',['120 kg','120 g']],['una jarra de agua','2 l',['2 ml','2 cl']],
+ ['una mochila del cole','4 kg',['4 g','4 t']],['una pecera','60 l',['60 cl','60 ml']],['una caja de herramientas','7 kg',['7 g','7 t']],['una taza de leche','25 cl',['25 l','25 ml']],
+ ['un camión cargado','15 t',['15 kg','15 g']],['un yogur','125 g',['125 kg','125 t']],['una cucharada de jarabe','5 ml',['5 l','5 cl']],['una bañera llena','150 l',['150 ml','150 cl']],['una barra de pan','250 g',['250 kg','250 t']]];
+const unitSay=s=>s.replace(/\b(t|kg|g|l|cl|ml)$/,u=>UN[u]);
+function genT2(){const[obj,r,ds]=pick(RAZ);const txt=`¿Qué medida es razonable para ${obj}?`;
+ return{...wq({t:txt,txt,r,ds,xt:2,qh:`<div class="qw prob">${txt}</div>`,say:txt,sayAns:`${obj[0].toUpperCase()+obj.slice(1)}: ${unitSay(r)}`}),opts:(n,first)=>wOpts(r,ds)(Math.min(n,3),first)}}
+/* t3: problemas de masa y capacidad (dos pasos) */
+function genT3(){const c=rnd(8),who=pick(['Olentzero','Papá Noel','los Reyes Magos']);
+ if(c===0){for(;;){const T=pick([6,8,9,10,12]),n=ri(2,3),[a,b]=pick([[2,500],[1,750],[2,250],[1,500],[3,250]]),pk=a*1000+b,r=T*1000-n*pk;if(r<=0||r>9999)continue;
+  return nq(`El saco de ${who} pesa ${T} kg. Dentro hay ${n} paquetes de ${a} kg y ${b} g cada uno, y el resto son juguetes pequeños. ¿Cuántos gramos pesan los juguetes pequeños?`,r,[n*pk,T*1000-pk,r+500,r-500,r+1000],`${T} kg = ${T*1000} g; los paquetes pesan ${n} × ${pk} = ${n*pk} g; ${T*1000} − ${n*pk} = ${r} g.`,10)}}
+ if(c===1){const L=pick([1500,2000,2500,3000]),cu=pick([200,250]),n=ri(2,Math.floor(L/cu)-1),r=L-n*cu;
+  return nq(`Preparamos ${nf(L/1000)} l de chocolate caliente y servimos ${n} tazas de ${cu} ml. ¿Cuántos mililitros quedan?`,r,[n*cu,L-cu,r+cu,r-cu,L+n*cu],`${nf(L/1000)} l = ${L} ml; ${n} × ${cu} = ${n*cu} ml; ${L} − ${n*cu} = ${r} ml.`,10)}
+ if(c===2){const a=ri(1,2),b=pick([25,50,75]),d=pick([25,50,75]),r=a*100+b+d;
+  return nq(`Para el ponche mezclamos ${a} l de zumo de naranja, ${b} cl de zumo de manzana y ${d} cl de agua con gas. ¿Cuántos centilitros hay en total?`,r,[a+b+d,a*10+b+d,a*1000+b+d,r+25,r-25],`${a} l = ${a*100} cl; ${a*100} + ${b} + ${d} = ${r} cl.`,10)}
+ if(c===3){const n=ri(2,6),k=pick([12,15,18,20,25]),m=ri(2,6),j=pick([10,20,30]),r=n*k+m*j;
+  return nq(`Una furgoneta lleva ${n} cajas de ${k} kg y ${m} cajas de ${j} kg. ¿Cuántos kilos lleva en total?`,r,[n*k,m*j,(n+m)*k,r+10,r-10],`${n} × ${k} = ${n*k}; ${m} × ${j} = ${m*j}; ${n*k} + ${m*j} = ${r} kg.`,10)}
+ if(c===4){const N=pick([20,30,40,50,60,80]),r=N/10;
+  return nq(`Una caja tiene ${N} tornillos y cada uno pesa 100 g. ¿Cuántos kilos pesa la caja de tornillos?`,r,[N*100,N,r*10,r+1,r*2],`${N} × 100 = ${N*100} g = ${r} kg.`,8)}
+ if(c===5){const V=ri(4,9)*500,a=ri(2,8)*100,b=ri(1,9)*50,r=V-a-b;
+  return nq(`Un depósito tiene ${V} litros de agua. Se gastan ${a} litros por la mañana y ${b} por la tarde. ¿Cuántos litros quedan?`,r,[V-a,V-b,V+a+b,r+100,r-100],`${a} + ${b} = ${a+b}; ${V} − ${a+b} = ${r} l.`,10)}
+ if(c===6){const k=pick([2,5,10,25]),q=ri(4,20),T=k*q;
+  return nq(`Queremos meter ${T} kg de naranjas en bolsas de ${k} kg. ¿Cuántas bolsas llenamos?`,q,[T-k,q+1,q-1,T*k,q*2],`${T} ÷ ${k} = ${q} bolsas.`,8)}
+ const k=pick([5,8,10,12]),q=ri(5,15),V=k*q;
+ return nq(`Un grifo echa ${k} litros cada minuto. ¿Cuántos minutos tarda en llenar una bañera de ${V} litros?`,q,[V-k,q+1,q-1,V+k,q*2],`${V} ÷ ${k} = ${q} minutos.`,8);
+}
+/* t4: ¿quién es el intruso? (con pista, para que solo haya una respuesta) */
+const ints=(a,b,f,n,ex)=>{const out=[];for(let i=0;out.length<n&&i<500;i++){const x=ri(a,b);if(f(x)&&!out.includes(x)&&!(ex||[]).includes(x))out.push(x)}return out};
+const dsum=x=>String(x).split('').reduce((s,c)=>s+ +c,0);
+function genT4(){
+ const R=[
+  ()=>{const ev=Math.random()<.5,g=ints(10,99,x=>(x%2===0)===ev,3),o=ints(10,99,x=>(x%2===0)!==ev,1)[0];return[g,o,'si son pares o impares',`${o} es el único ${ev?'impar':'par'}.`]},
+  ()=>{const g=ints(10,95,x=>x%5===0,3),o=ints(10,99,x=>x%5!==0,1)[0];return[g,o,'en qué cifra terminan',`${o} es el único que no termina en 0 ni en 5.`]},
+  ()=>{const g=ints(10,99,()=>1,3),o=ri(2,9);return[g,o,'cuántas cifras tienen',`${o} es el único de una cifra.`]},
+  ()=>{const s=ri(5,9),g=ints(10,99,x=>dsum(x)===s,3),o=ints(10,99,x=>dsum(x)!==s,1)[0];return[g,o,'suma sus cifras',`Las cifras de los demás suman ${s}; las de ${o} suman ${dsum(o)}.`]},
+  ()=>{const g=ints(1,9,()=>1,3).map(x=>x*11),o=ints(10,99,x=>x%11!==0,1)[0];return[g,o,'cómo son sus dos cifras',`${o} es el único con las dos cifras distintas.`]},
+  ()=>{const hi=Math.random()<.5,g=ints(10,99,x=>hi?x>50:x<50,3),o=ints(10,99,x=>hi?x<50:x>50,1)[0];return[g,o,'si son mayores o menores que 50',`${o} es el único ${hi?'menor':'mayor'} que 50.`]},
+  ()=>{const N=pick([3,4,6,7,8,9]),g=ints(2,10,()=>1,3).map(x=>x*N),o=ints(N+1,N*10,x=>x%N!==0,1)[0];return[g,o,`la tabla del ${N}`,`${o} no está en la tabla del ${N}.`]},
+  ()=>{const[A,B,h,wA,wB]=pick([[['lunes','martes','jueves','sábado','domingo','miércoles','viernes'],['abril','mayo','julio','enero'],'qué son','día de la semana','mes'],
+   [['kg','g','t'],['l','cl','ml'],'qué miden','unidad de masa','unidad de capacidad'],[['l','cl','ml'],['kg','g','t'],'qué miden','unidad de capacidad','unidad de masa'],
+   [['triángulo','cuadrado','pentágono','círculo','hexágono'],['cubo','cilindro','cono','pirámide'],'si son planas o tienen volumen','figura plana','cuerpo con volumen'],
+   [['enero','marzo','junio','octubre','diciembre'],['martes','sábado','lunes'],'qué son','mes','día de la semana']]);
+   const o=pick(B);const ar=w=>(/^(mes|día|cuerpo)/.test(w)?'un ':'una ')+w;return[shuffle(A).slice(0,3),o,h,`${o} no es ${ar(wA)}: es ${ar(wB)}.`]}];
+ const[g,o,hint,why]=pick(R)();const items=shuffle([...g,o]).map(String),r=String(o);
+ const txt='¿Quién es el intruso?';
+ return{t:`Intruso: ${items.join(', ')}`,r,rl:r,word:true,ex:[],xt:6,qh:`<div class="qw">${txt}</div><div class="qw prob">Pista: fíjate en ${hint}.</div>`,
+  say:`¿Quién es el intruso? Fíjate en ${hint}.`,sayAns:why,fbh:`<span class="prob">${items.join(' · ')}</span><b>${why}</b>`,
+  opts:(n,first)=>{const keep=[r];for(const x of items)if(x!==r&&keep.length<n)keep.push(x);return keep.map(x=>({v:x,html:esc(x),l:x}))}};
+}
+/* t5: caminos en la cuadrícula */
+const GW=6,GH=5,AR={r:'→',l:'←',u:'↑',d:'↓'},DX={r:[1,0],l:[-1,0],u:[0,-1],d:[0,1]},ARW={r:'a la derecha',l:'a la izquierda',u:'hacia arriba',d:'hacia abajo'};
+const inG=(x,y)=>x>=0&&y>=0&&x<GW&&y<GH;
+function walk(s,mv){let[x,y]=s;for(const[d,n]of mv){x+=DX[d][0]*n;y+=DX[d][1]*n;if(!inG(x,y))return null}return[x,y]}
+const mvTxt=mv=>mv.map(([d,n])=>n+AR[d]).join(' '),mvSay=mv=>mv.map(([d,n])=>`${NWD[n]} ${ARW[d]}`).join(', ');
+function gridSvg(s,marks){
+ const C=34,P=4;let g='';for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)g+=`<rect x="${P+x*C}" y="${P+y*C}" width="${C}" height="${C}" fill="#fff" stroke="#bbb"/>`;
+ const cell=(x,y,fill,txt,col)=>`<rect x="${P+x*C+2}" y="${P+y*C+2}" width="${C-4}" height="${C-4}" rx="6" fill="${fill}"/><text x="${P+x*C+C/2}" y="${P+y*C+C/2+7}" text-anchor="middle" font-size="20" font-weight="800" fill="${col}" font-family="system-ui">${txt}</text>`;
+ g+=cell(s[0],s[1],'var(--star)','★','#7a4a00');for(const[x,y,t]of marks)g+=cell(x,y,'var(--pri)',t,'#fff');
+ return`<svg viewBox="0 0 ${GW*C+2*P} ${GH*C+2*P}" class="qgrid" role="img" aria-label="Cuadrícula">${g}</svg>`;
+}
+function genMoves(s){for(let t=0;t<200;t++){const k=ri(2,3),mv=[];let ax=Math.random()<.5;for(let i=0;i<k;i++){const d=ax?pick(['r','l']):pick(['u','d']);mv.push([d,ri(1,3)]);ax=!ax}
+ const e=walk(s,mv);if(e&&(e[0]!==s[0]||e[1]!==s[1]))return[mv,e]}return null}
+const OPP={r:'l',l:'r',u:'d',d:'u'};
+function genT5(){
+ for(;;){const s=[ri(0,GW-1),ri(0,GH-1)],g=genMoves(s);if(!g)continue;const[mv,e]=g,key=p=>p.join(',');
+  const bad=new Set([key(s),key(e)]),alt=[];
+  const vars=[];mv.forEach((m,i)=>{vars.push(mv.map((x,j)=>j===i?[OPP[x[0]],x[1]]:x));vars.push(mv.map((x,j)=>j===i?[x[0],x[1]+1]:x));if(m[1]>1)vars.push(mv.map((x,j)=>j===i?[x[0],x[1]-1]:x))});
+  vars.push(mv.map(([d,n])=>[{u:'d',d:'u',r:'r',l:'l'}[d],n]));
+  if(Math.random()<.5){ // ¿a qué letra llegas?
+   for(const v of shuffle(vars)){const p=walk(s,v);if(p&&!bad.has(key(p))&&alt.length<3){alt.push(p);bad.add(key(p))}}
+   while(alt.length<3){const p=[ri(0,GW-1),ri(0,GH-1)];if(!bad.has(key(p))){alt.push(p);bad.add(key(p))}}
+   const L=shuffle(['A','B','C','D']),pts=[e,...alt],marks=pts.map((p,i)=>[p[0],p[1],L[i]]),r=L[0];
+   return{t:`Camino ${mvTxt(mv)}`,r,rl:r,word:true,ex:[],xt:8,qh:`${gridSvg(s,marks)}<div class="qw prob">Sal de la estrella y sigue: <b class="arw">${mvTxt(mv)}</b>. ¿A qué letra llegas?</div>`,
+    say:`Sal de la estrella y avanza ${mvSay(mv)}. ¿A qué letra llegas?`,sayAns:`Llegas a la ${r}`,fbh:`${gridSvg(s,[[e[0],e[1],r]])}<b>${mvTxt(mv)} → ${r}</b>`,
+    opts:(n,first)=>{const v=[r];if(first&&first!==r)v.push(first);for(const x of shuffle(L))if(v.length<n&&!v.includes(x))v.push(x);return v.sort().map(x=>({v:x,html:x,l:x}))}};
+  }
+  const ds=[];for(const v of shuffle(vars)){const p=walk(s,v),t=mvTxt(v);if(!(p&&p[0]===e[0]&&p[1]===e[1])&&!ds.includes(t)&&t!==mvTxt(mv))ds.push(t)}
+  if(ds.length<3)continue;const r=mvTxt(mv);
+  return wq({t:`¿Camino a la meta? ${r}`,r,ds,xt:10,deco:x=>`<span class="arw">${x}</span>`,qh:`${gridSvg(s,[[e[0],e[1],'?']])}<div class="qw prob">¿Qué camino lleva de la estrella al <b>?</b></div>`,
+   say:'¿Qué camino lleva de la estrella a la casilla con la interrogación?',sayAns:`El camino es ${mvSay(mv)}`,fbh:`<b class="arw">${r}</b>`});
+ }
+}
+/* t6: huellas de los cuerpos geométricos */
+const poly=(n,r=16)=>Array.from({length:n},(_,i)=>{const a=(i/n)*2*Math.PI-Math.PI/2;return(20+r*Math.cos(a)).toFixed(1)+','+(21+r*Math.sin(a)).toFixed(1)}).join(' ');
+const SHP={'círculo':'<circle cx="20" cy="20" r="15"/>','cuadrado':'<rect x="6" y="6" width="28" height="28"/>','triángulo':`<polygon points="${poly(3,18)}"/>`,
+ 'rectángulo':'<rect x="2" y="11" width="36" height="18"/>','pentágono':`<polygon points="${poly(5)}"/>`,'hexágono':`<polygon points="${poly(6)}"/>`};
+const shSvg=(s,cls='shp')=>`<svg viewBox="0 0 40 40" class="${cls}" aria-hidden="true"><g fill="var(--pri)">${SHP[s]}</g></svg>`;
+const SOL=[['un cubo','cuadrado'],['un dado','cuadrado'],['un cilindro','círculo'],['un cono','círculo'],['una lata de refresco','círculo'],['un prisma triangular','triángulo'],['una pirámide triangular','triángulo'],
+ ['un prisma pentagonal','pentágono'],['una pirámide pentagonal','pentágono'],['un prisma hexagonal','hexágono'],['una pirámide hexagonal','hexágono'],['una pirámide de base cuadrada','cuadrado'],['un ortoedro como una caja de zapatos','rectángulo']];
+const un=s=>(s==='hexágono'||s==='círculo'||s==='cuadrado'||s==='triángulo'||s==='rectángulo'||s==='pentágono'?'un ':'')+s;
+function genT6(){const[sol,sh]=pick(SOL);
+ if(Math.random()<.5){const txt=`Apoyamos ${sol} sobre su base en la arena. ¿Qué huella deja?`;
+  return wq({t:txt,txt,r:sh,rl:un(sh),ds:Object.keys(SHP),deco:x=>`${shSvg(x)} ${x}`,xt:3,qh:`<div class="qw prob">${txt}</div>`,say:txt,sayAns:`Deja ${un(sh)}`,fbh:`<span class="prob">${sol}</span>${shSvg(sh,'shp big')}<b>${un(sh)}</b>`})}
+ const ds=SOL.filter(x=>x[1]!==sh).map(x=>x[0]);const txt='¿Qué cuerpo deja esta huella al apoyarlo sobre su base?';
+ return wq({t:`Huella: ${sh} (${sol})`,txt,r:sol,ds,xt:4,qh:`${shSvg(sh,'shp big')}<div class="qw prob">${txt}</div>`,say:`${txt} Es ${un(sh)}.`,sayAns:`Puede ser ${sol}`,fbh:`${shSvg(sh,'shp big')}<b>${sol}</b>`});
+}
+const RETC=[{id:'t0',name:'mañana, tarde o noche (24 h)',gen:genT0},{id:'t1',name:'¿cuánto tiempo pasa?',gen:genT1},{id:'t2',name:'¿qué medida es razonable?',gen:genT2},
+ {id:'t3',name:'problemas de masa y capacidad',gen:genT3},{id:'t4',name:'¿quién es el intruso?',gen:genT4},{id:'t5',name:'caminos en la cuadrícula',gen:genT5},{id:'t6',name:'huellas de los cuerpos',gen:genT6}];
+OPS.ret={name:'Retos',sym:'?',icon:'<svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M4 4h6v2a2 2 0 1 0 4 0V4h6v6h-2a2 2 0 1 0 0 4h2v6h-6v-2a2 2 0 1 0-4 0v2H4v-6h2a2 2 0 1 0 0-4H4z" fill="currentColor"/></svg>',kind:'cat',cats:RETC,q:c=>c.gen()};
+const OPK=['mul','div','sum','res','hor','med','ret'];
 const maxLvOf=o=>OPS[o].kind==='fact'?10:OPS[o].cats.length;
 
 /* ---------- camino de lecciones ---------- */
@@ -382,9 +533,13 @@ const PATHS={
   L('Tablas del 6 al 9, dos cifras y kilos o litros',{mul:[6,7,8,9],sum:['sdos'],res:['rdos'],med:['m2']}),
   L('Dividir entre 6 al 9 y la hora de 5 en 5',{div:[6,7,8,9],hor:[5,10,20,25,35,40,50,55]}),
   L('Llevando, todas las tablas y problemas de medidas',{sum:['sll'],res:['rll'],mul:ALL,med:['m3','m4','m5']}),
-  L('Gran mezcla',{mul:ALL,div:ALL.slice(1),sum:SUMC.map(c=>c.id),res:RESC.map(c=>c.id),hor:MINS,med:MEDC.map(c=>c.id)},1)],
+  L('Gran mezcla',{mul:ALL,div:ALL.slice(1),sum:SUMC.map(c=>c.id),res:RESC.map(c=>c.id),hor:MINS,med:MEDC.map(c=>c.id),ret:RETC.map(c=>c.id)},1)],
  med:[L('¿Qué unidad uso?',['m0']),L('Medio y cuarto',['m1']),L('Kilos y gramos, litros y mililitros',['m2']),L('Repaso: kilos y litros',['m0','m1','m2'],1),
-  L('Decilitros, centilitros, hectogramos…',['m3']),L('Kilos y gramos juntos, toneladas',['m4']),L('Repaso: cambios de unidad',['m2','m3','m4'],1),L('Problemas',['m5']),L('Gran repaso',MEDC.map(c=>c.id),1)]};
+  L('Decilitros, centilitros, hectogramos…',['m3']),L('Kilos y gramos juntos, toneladas',['m4']),L('Repaso: cambios de unidad',['m2','m3','m4'],1),L('Problemas',['m5']),L('Gran repaso',MEDC.map(c=>c.id),1)],
+ ret:[L('¿Mañana, tarde o noche?',['t0']),L('¿Cuánto tiempo pasa?',['t1']),L('Repaso: las horas del día',['t0','t1'],1),
+  L('¿Qué medida es razonable?',['t2']),L('Problemas de masa y capacidad',['t3']),L('Repaso: medidas',['t2','t3'],1),
+  L('¿Quién es el intruso?',['t4']),L('Caminos en la cuadrícula',['t5']),L('Huellas de los cuerpos',['t6']),L('Repaso: lógica y formas',['t4','t5','t6'],1),
+  L('Gran reto',RETC.map(c=>c.id),1)]};
 const PK=[...OPK,'mix'];
 const pName=k=>k==='mix'?'Mezcla':OPS[k].name;
 const MIX_ICON='<svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l10-10h4M18 4l3 3-3 3M18 14l3 3-3 3" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -431,6 +586,7 @@ const MEDALS=[
  M('psum','Camino de sumar','Completa todas las lecciones de sumar','+','#21975f',p=>lesDone(p,'sum')===PATHS.sum.length),
  M('phor','Camino de las horas','Completa todas las lecciones de las horas','12','#21975f',p=>lesDone(p,'hor')===PATHS.hor.length),
  M('pmed','Camino de medidas','Completa todas las lecciones de medidas','kg','#21975f',p=>lesDone(p,'med')===PATHS.med.length),
+ M('pret','Camino de retos','Completa todas las lecciones de retos','?','#21975f',p=>lesDone(p,'ret')===PATHS.ret.length),
  M('pmix','Camino mezcla','Completa todas las lecciones de mezcla','?','#21975f',p=>lesDone(p,'mix')===PATHS.mix.length),
  M('pres','Camino de restar','Completa todas las lecciones de restar','−','#21975f',p=>lesDone(p,'res')===PATHS.res.length)];
 function checkMedals(p){const n=[];for(const m of MEDALS)if(!p.medals[m.id]&&m.ok(p)){p.medals[m.id]=Date.now();n.push(m)}return n}
@@ -461,7 +617,7 @@ function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.is
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('No se ha podido guardar el progreso')}}
 let DB;
 const curP=()=>DB.profiles.find(p=>p.id===DB.cur)||null;
-function newProfile(name,theme){const ops={};for(const o of OPK)ops[o]={f:{},maxLv:1};return{id:'p'+Date.now().toString(36)+rnd(1e4),name,theme,created:Date.now(),set:{time:10,mode:'auto',sound:true,voice:true,tables:ALL.slice(),ops:['mul'],goal:2000,path:'mul'},ops,rounds:[],stars:0,points:0,best:0,les:{mul:[],div:[],sum:[],res:[],hor:[],mix:[],med:[]},daily:{streak:0,best:0,days:0,last:null,goalDays:0,xp:{}},medals:{}}}
+function newProfile(name,theme){const ops={};for(const o of OPK)ops[o]={f:{},maxLv:1};return{id:'p'+Date.now().toString(36)+rnd(1e4),name,theme,created:Date.now(),set:{time:10,mode:'auto',sound:true,voice:true,tables:ALL.slice(),ops:['mul'],goal:2000,path:'mul'},ops,rounds:[],stars:0,points:0,best:0,les:{mul:[],div:[],sum:[],res:[],hor:[],mix:[],med:[],ret:[]},daily:{streak:0,best:0,days:0,last:null,goalDays:0,xp:{}},medals:{}}}
 const masteredFacts=(p,o)=>OPS[o].all().filter(k=>(p.ops[o].f[k]||{}).st>=3).length;
 const lvThresh=o=>LV.map(t=>Math.round(t*OPS[o].total/121));
 const levelFor=(o,m)=>lvThresh(o).filter(t=>m>=t).length;
@@ -814,6 +970,7 @@ async function quitGame(){
 }
 function askQ(){
  const q=G.qs[G.i];G.lock=false;G.typed='';
+ if(G.lim0==null)G.lim0=G.lim;G.lim=G.lim0?G.lim0+(q.xt||0)*1000:0; // más tiempo para problemas y retos
  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('now',i===G.i));
  const qe=$('#q');qe.classList.toggle('qx',!!q.qh);if(q.qh)qe.innerHTML=q.qh;else qe.textContent=q.t;
  $('#qcard .burst')?.remove();
@@ -892,7 +1049,7 @@ function next(){
  const ops=G.plan.ops;
  if(!G.plan.free){const o=G.plan.o,i=G.plan.les,c=crownsFor(hits);G.les={o,i,c,prev:p.les[o][i]||0};if(c>(p.les[o][i]||0))p.les[o][i]=c}
  G.day=addDay(p,pts);
- p.rounds.push({d:Date.now(),pts,les:G.plan.free?null:G.plan.o+':'+G.plan.les,op:ops.length>1?'mix':ops[0],ops:ops.slice(),hits,n:G.res.length,mode:modes.size>1?'mix':[...modes][0],lim:G.lim/1000,items:G.res});
+ p.rounds.push({d:Date.now(),pts,les:G.plan.free?null:G.plan.o+':'+G.plan.les,op:ops.length>1?'mix':ops[0],ops:ops.slice(),hits,n:G.res.length,mode:modes.size>1?'mix':[...modes][0],lim:(G.lim0??G.lim)/1000,items:G.res});
  if(p.rounds.length>300)p.rounds=p.rounds.slice(-300);
  for(const o of new Set(G.res.map(x=>x.o)))levelUp(p,o);
  G.newMed=checkMedals(p);
@@ -1020,7 +1177,7 @@ function vAdult(){
   <div class="tile"><b>${lesDone(p,'mix')}<small style="font-size:16px"> / ${PATHS.mix.length}</small></b><span>lecciones del camino mezcla</span></div>
   <div class="tile"><b>${Object.keys(p.medals).length}<small style="font-size:16px"> / ${MEDALS.length}</small></b><span>medallas</span></div></div></div>
   <div class="card"><h3 style="margin-bottom:8px">Camino de ${O.name.toLowerCase()}: ${lesDone(p,o)} de ${PATHS[o].length} lecciones</h3><div class="lesl">${PATHS[o].map((l,i)=>{const c=p.les[o][i]||0;return`<span class="${c?'':lesOpen(p,o,i)?'nx':'lk'}">${esc(l.name)} ${c?crowns(c):lesOpen(p,o,i)?'<small>siguiente</small>':'<small>bloqueada</small>'}</span>`}).join('')}</div></div>
-  <div class="card"><h3>${o==='hor'?'Las horas por tipo':O.kind==='fact'?'Mapa':o==='sum'?'Tipos de sumas':o==='med'?'Tipos de medidas':'Tipos de restas'}</h3>${o==='hor'?horMap(p):O.kind==='fact'?factMap(p,o):catTable(p,o)}</div>
+  <div class="card"><h3>${o==='hor'?'Las horas por tipo':O.kind==='fact'?'Mapa':o==='sum'?'Tipos de sumas':o==='med'?'Tipos de medidas':o==='ret'?'Tipos de retos':'Tipos de restas'}</h3>${o==='hor'?horMap(p):O.kind==='fact'?factMap(p,o):catTable(p,o)}</div>
   <div class="grid2"><div class="card"><h3 style="margin-bottom:8px">${O.kind==='fact'?'Le cuestan más':'Últimos fallos'}</h3>${hard}</div>
   <div class="card"><h3 style="margin-bottom:8px">Últimas ${R.length} rondas (todas las operaciones)</h3>${R.length?`<div class="hist">${R.map(r=>`<div style="height:${100*r.hits/r.n}%" title="${fmtDate(r.d)}: ${r.hits}/${r.n}"></div>`).join('')}</div><p class="note">Altura = aciertos sobre 10.${last?' Última: '+last.hits+'/'+last.n+', '+fmtDate(last.d)+'.':''}</p>`:'<p class="note">Sin rondas todavía.</p>'}</div></div>
   <div class="card"><h3 style="margin-bottom:8px">Historial (${p.rounds.length} rondas)</h3>${p.rounds.length?`<div class="scroll"><table class="tbl"><tr><th>Fecha</th><th>Qué</th><th class="n">Aciertos</th><th class="n">Puntos</th><th>Modo</th><th>Fallos</th></tr>${p.rounds.slice(-30).reverse().map(r=>`<tr><td style="white-space:nowrap">${fmtDate(r.d)}</td><td>${r.les?esc(PATHS[r.les.split(':')[0]][+r.les.split(':')[1]].name):opName(r)}</td><td class="n">${r.hits}/${r.n}</td><td class="n">${r.pts!=null?fmtN(r.pts):'–'}</td><td>${r.mode==='kb'?'teclado':r.mode==='mix'?'mixto':'opciones'} · ${r.lim?r.lim+' s':'sin límite'}</td><td>${r.items.filter(i=>!i.ok).map(i=>itemText(i).replace(/ /g,'')).join(', ')||'—'}</td></tr>`).join('')}</table></div>`:'<p class="note">Sin rondas todavía.</p>'}</div>
